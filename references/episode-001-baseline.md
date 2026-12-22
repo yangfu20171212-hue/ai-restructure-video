@@ -4,9 +4,10 @@
 
 ## 输入与成片
 - 源片：`copy_30BE204A-….MOV`，2160×3840 HEVC 30fps 148.90s，44.1kHz AAC。
-- 成片：144.65s（4339 帧 = 封面 1 帧 + 4338 帧正片），1080×1920，30fps，H.264 High ~8.34Mbps（总 8.60Mbps），AAC 256k/48k，−15.4 LUFS，TP −1.2 dBFS，约 148 MB（154,847,591 字节），MD5 `4820ab0a653ec226e026425b50c9f7a7`（final_v8，V2.4 开场钩子版）。**最终交付 final_v9（V2.6 全量重合成/重新封装）：154,898,522 字节，MD5 `f185c6821e8c44690d34699d234df3df`，4339 帧 / 144.652s，−15.4 LUFS / TP −1.2 dBFS。**
+- 成片：144.65s（4339 帧 = 封面 1 帧 + 4338 帧正片），1080×1920，30fps，H.264 High ~8.34Mbps（总 8.60Mbps），AAC 256k/48k，−15.4 LUFS，TP −1.2 dBFS，约 148 MB（154,847,591 字节），MD5 `4820ab0a653ec226e026425b50c9f7a7`（final_v8，V2.4 开场钩子版）。**最终交付 final_v10（V2.7 片尾 CTA 模板，仅重渲 s14）：154,892,633 字节，MD5 `8b368d1a5f9e655328c6383a57a2ef1c`，4339 帧 / 144.652s，−15.4 LUFS / TP −1.2 dBFS。**（上一版 final_v9 / V2.6：154,898,522 字节，MD5 `f185c6821e8c44690d34699d234df3df`。）
 - **第二轮 V2.1（2026-12-22）**：9 个 demo 场景按「医疗美学工作台」重渲（顶栏 `库存管理 · 玻尿酸 1ml ｜ ✦ 库存分析助手`、店长/咨询师双角色群聊、品项 SKU 语境、进程条薄荷完成态、8 月日历副标题修正），full/end 段与音轨不变；`qa_check.py` 13 项全 PASS。
 - **第七轮 V2.6（2026-12-22）**：一键收尾 `run_all.py` 落地并用它出最终成片——`--build --audio final_audio_raw.wav --out final_v9.mp4 --deliver 交付目录 --push`，总耗时 290s：全量重合成 15 段（9 处转场，15/15 成功）→ concat → 混音 → `embed_cover.py` 写封面首帧 → 三 QA（13＋9＋3）全 PASS → 推送 skill `2191251` → 归档（01 覆盖、06 参数自动更新＋构建记录、07 zip 77 文件、手机联系表、`QA_验收汇总.json`）。`compose.py` 自动清尾帧缓存/自动补下游转场；`render_scene.py` 自动合并 `scenes.js`。V2.6.1 修复 QA 汇总写入 07 的时序。
+- **第八轮 V2.7（2026-12-22）**：片尾 CTA 模板——新增 `assets/scene-templates/cta.js`（`type=end`：品牌头/期数、主标题、资料卡、「评论区回复『关键词』」呼吸按钮（默认 1.05s，`ctaPulse:0` 关）、可选 `next` 下期预告、署名；时间点相对秒默认 0.20/0.30/0.46/0.52），`new_scene.py --type cta` 生成且 `--register` 自动登记 `type=end`。001：`ui/scenes_s14.js` 由 `new_scene.py --type cta --id s14 --data s14_cta_data.json` 生成、`scenes_full.js` 移除手写 `scene_s14`；`run_all.py --render s14 --out final_v10.mp4 --deliver … --push`（101.5s）仅重渲 s14 68 帧 → compose s14（自动带 s13→s14 转场）→ concat/mux/封面 → 三 QA 13＋9＋3 全 PASS → 推送 `6238efb` → 归档。非片尾段逐帧抽样（100/1500/3000/4200/4265/4270）与 final_v9 平均绝对差 0.00；CTA 可见时长 ~1.9s→~1.97s，按钮 29→31px、说明 24→27px、署名 24→25px；对比图 11。001 未填 `next`（下期主题未定）。
 - **第三轮 V2.2（2026-12-22）**：15 个场景全量重渲（字幕逐字点亮：`cap_timing.py` 由词级时间戳生成 76 条 `ct[]`，0 条退回线性）；`compose.py` 在 9 处类型变化边界加 5 帧缓出溶解（s0→s1、s1→s2、s2→s3、s4→s5、s5→s6、s7→s8、s8→s9、s12→s13、s13→s14），5 处 demo→demo 保持硬切；帧数/时长/音轨不变；`qa_check.py` 13 项全 PASS。
 - **第五轮 V2.4（2026-12-22）**：开场钩子前置——`s0`（0–4.2s）叠加主题问题双卡（与封面同句）＋身份条 0.15s 前置（s2 保留）；仅重渲 s0 126 帧 → 清 `_last_s0.png` → `compose.py s0 s1` → concat/封装 → final_v8：154,847,591 字节 / MD5 `4820ab0a653ec226e026425b50c9f7a7` / 4339 帧 / 8.56Mbps；qa 13 项 PASS；对比图 10。同轮新增场景模板库（new_scene.py + assets/scene-templates 6 类）。
 - **第四轮 V2.3（2026-12-22）**：品项更名 `水光针头 9pin` → `玻尿酸 1ml`（口播自始至终未提品项名，音轨/字幕 76 条/SRT/时长/帧数零改动；单位保留「盒」与口播「56 盒/28 盒」一致）。改动 8 处：`data.js` 的 `EP_MODULE`（顶栏）、s1 群聊 2 条、s3 导入 pill＋品项卡（图标「玻」）、s6 两表表头、s7 日历副标题；9 个 demo 场景重渲 → `compose.py` 全量 15 段（先清 `seg/clean/_last_*.png` 缓存，9 处转场重做）→ concat+封面帧 → 封装 → `qa_check.py` 13 项 PASS → 抽 12 帧复核。
@@ -40,7 +41,7 @@
 | s11 | demo | 3274–3704 | 14.33s | 决策树：提前补 5＋分批 51＝56 盒；到货时间轴 |
 | s12 | demo | 3704–4017 | 10.43s | 循环图：缺货 14 天→只卖 28 盒→少进货→更缺；红色横幅“这个项目不行了” |
 | s13 | full | 4017–4270 | 8.43s | 三问收束＋“用 AI 重构管理流程” |
-| s14 | end | 4270–4338 | 2.27s | 片尾“用 AI 解决 100 个医美经营难题”＋资料卡 CTA |
+| s14 | end | 4270–4338 | 2.27s | 片尾（`cta` 模板）“用 AI 解决 100 个医美经营难题”＋资料卡＋「评论区回复『备货』」呼吸 CTA（可选下期预告未填） |
 
 ## 数据设定（全片统一，模拟测算）
 8 月出库 56 盒（四周）→ 9 月出库 28 盒；9 月 14 天全天缺货、14 天有货；有货日日均 2.0 盒；改期预约 26 条（已完成 21、仍在等 5）；正常到店 7 盒；最终备货 = 提前补 5＋分批 51 = 56 盒（本周提前补 5，第 1 周 25，第 3 周 26）。
@@ -68,3 +69,4 @@
 - V2.5 数据一致性（final_v8）：`check_data_consistency.py` 3 项 PASS（口播 29 个数字=字幕 29 个；10 个演示场景含 18 个画面专有模拟数字，白名单见 `assets/example-001/consistency_allow_001.json`）。
 - V2.6 一键收尾（final_v9）：`run_all.py --build ... --push` 退出码 0，三 QA 13＋9＋3 全 PASS；`qa/qa_summary.json` 记录 MD5/字节/帧数/响度/skill commit；07 交付含 `QA_验收汇总.json` 与 V2.6.1 skill zip。
 - V2.6 已知现象：ffmpeg 8.1 `-ss` seek＋PNG 序列 overlay 在并发负载下偶发 1~3 帧（33~100ms）的口型级差，不影响 QA/观感；不要以两次成片的解码帧哈希一致与否判 bug。
+- V2.7 片尾 CTA 模板（final_v10）：`run_all.py --render s14 --skip-pull ... --push` 退出码 0，`qa_check` 13/13、`qa_visual` 9/9（60 采样、2,849 文本元素，越界/裁切/重叠 0）、`check_data_consistency` 3/3；非片尾段抽样与 final_v9 完全一致（差 0.00）。

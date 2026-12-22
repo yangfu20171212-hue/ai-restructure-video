@@ -66,27 +66,3 @@ function scene_s13(t){
   </div>`;
   return fullShell(t,{overlay:`<div style="position:absolute;left:58px;top:204px;width:964px;display:flex;gap:18px;z-index:55">${chipsHtml}</div>${close}`});
 }
-function scene_s14(t){
-  const a=prog(t,142.38,0.55);
-  const e=eo(a);
-  const p2=eo(prog(t,142.65,0.6));
-  return `<div class="endcard">
-    <div class="bg-vignette"></div>
-    <div class="header" style="opacity:${clamp(prog(t,142.4,0.4))}"><div class="brand"><div class="logo">AI</div><div><div class="brand-name">AI重构医美</div><div class="brand-sub">用 AI 重做一家医美机构</div></div></div><div class="hdr-right"><div class="ep din">001<small> / 100</small></div></div></div>
-    <div style="position:absolute;left:62px;top:330px;width:956px;text-align:center">
-      <div style="font-size:23px;letter-spacing:5px;color:#65DCCB;font-weight:500;opacity:${clamp(p2*1.5)};transform:translateY(${(1-p2)*14}px)">用 AI 重做一家医美机构</div>
-      <div style="margin-top:24px;font-size:86px;font-weight:900;line-height:1.2;letter-spacing:2px;color:#F6FBFA;opacity:${clamp(e*1.4)};transform:translateY(${(1-e)*26}px)">用 <span style="color:#6FE3D3">AI</span> 解决<br><span style="color:#FFDF8C">100 个</span>医美经营难题</div>
-      <div style="margin:44px auto 0;width:120px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,#65DCCB,transparent);opacity:${clamp(p2)}"></div>
-    </div>
-    <div style="position:absolute;left:90px;top:960px;width:900px;border-radius:30px;background:linear-gradient(150deg,rgba(19,52,60,.92),rgba(9,28,34,.92));border:1px solid rgba(101,220,203,.28);padding:40px 44px;box-shadow:0 30px 70px rgba(0,0,0,.5);opacity:${clamp(prog(t,142.7,0.5)*1.3)};transform:translateY(${(1-eo(prog(t,142.7,0.55)))*24}px)">
-      <div style="font-size:20px;letter-spacing:4px;color:#7A9CA1;font-weight:500">本期带走 · 可落地资料</div>
-      <div style="margin-top:14px;font-size:40px;font-weight:900;color:#F4FAF9;letter-spacing:.5px">库存分析提示词 <span style="color:#65DCCB;font-weight:400">＋</span> 备货测算表</div>
-      <div style="margin-top:22px;display:flex;align-items:center;gap:14px">
-        <span style="display:inline-flex;align-items:center;height:56px;padding:0 26px;border-radius:999px;background:linear-gradient(135deg,#7BE7D6,#3BB5A7);color:#042321;font-size:29px;font-weight:900;letter-spacing:1px">评论区回复「备货」</span>
-        <span style="font-size:24px;color:#9DB9BC">领取本期资料</span>
-      </div>
-    </div>
-    <div style="position:absolute;left:0;top:1436px;width:1080px;text-align:center;font-size:24px;color:#8FA9AE;letter-spacing:2px;opacity:${clamp(prog(t,142.9,0.5))}">李刚 <span style="color:#4E7076;margin:0 10px">·</span> 漾肤轻医美创始人 <span style="color:#4E7076;margin:0 10px">·</span> 一个正在用 AI 重做自己机构的创业者</div>
-    <div class="grain"></div>
-  </div>`;
-}
