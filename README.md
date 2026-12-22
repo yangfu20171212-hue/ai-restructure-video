@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.4**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.5**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -17,7 +17,7 @@
 | 封面 | 浅色产品摄影版式（固定版式：系列名 + 期数金线 + 两行大标题），自动写入成片第 1 帧，另出 PNG |
 | 发布 | 视频号发布包：标题 3 选 1（≤20 字）、描述 120–220 字、6–8 个标签（固定 `#AI重构医美`）、置顶评论、发布设置 |
 | 资料卡 | 李刚没给资料内容时**按主题自动起草**（提示词 + 测算字段表 + 提醒 + 领取关键词），出 04 PNG |
-| 验收 | `qa_check.py` 13 项机器验收（规格/帧数/解码/faststart/响度/首帧=封面等）+ 抽帧人工复核 + 术语一致性校验 |
+| 验收 | `qa_check.py` 13 项机器验收（规格/帧数/解码/faststart/响度/首帧=封面等）+ `qa_visual.py` 观感验收（越界/裁切/重叠/最小字号/黑帧/静帧/390px 手机联系表）+ `check_data_consistency.py` 口播↔字幕↔画面三向数字一致性 + 术语一致性校验 |
 
 ## 目录结构
 
@@ -31,8 +31,11 @@ ai-restructure-video/
 │   ├── compose.py  audio_kit.py  make_audio.py  make_srt.py  qa_sheet.py  qa_check.py
 │   ├── make_cover.py  cover_template.html  make_kit.py  kit_template.html  embed_cover.py
 │   ├── rename_item.py           # 品项/术语替换 + 残留校验 + 重渲范围
-│   └── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps）
-│       sync_github.sh           # 变更后推送到本仓库
+│   ├── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps）
+│   ├── qa_visual.py             # V2.5 观感 QA：排版/字号/重叠/黑帧/静帧/手机联系表
+│   ├── check_data_consistency.py# V2.5 口播↔字幕↔画面三向数字一致性
+│   ├── sync_pull.sh             # 开工前拉最新 skill
+│   └── sync_github.sh           # 变更后推送到本仓库
 ├── assets/
 │   ├── scene-templates/         # V2.4 场景模板库（6 类）＋字段说明 references/scene-templates.md
 │   ├── ui/                      # 工作台 UI 基座（style.css / common.js / app.js / index.html）
@@ -75,8 +78,8 @@ python3 ~/.workbuddy/skills/ai-restructure-video/scripts/check_env.py
 
 ## 固定标准（每次改动必须遵守）
 
-1. `SKILL.md` 铁律 1–11 全程不可违反（不改人物/数据模拟/封面版式/发布包/合规/工作台顶栏/逐字字幕+转场/资料卡自动起草/present_files/品项替换标准化/GitHub 同步）。
-2. 验收门控全过才交付：`qa_check.py` 13 项 PASS + 抽帧复核 + `rename_item.py --verify` 零残留。
+1. `SKILL.md` 铁律 1–16 全程不可违反（不改人物/数据模拟/封面版式/发布包/合规/工作台顶栏/逐字字幕+转场/资料卡自动起草/present_files/品项替换标准化/GitHub 双向同步/开场钩子/模板库/观感 QA/三向数据一致性）。
+2. 验收门控全过才交付：`qa_check.py` 13 项 PASS + `qa_visual.py` 9 项 PASS + `check_data_consistency.py` 3 项 PASS + 抽帧复核 + `rename_item.py --verify` 零残留。
 3. **双向同步**：每次开工先 `bash scripts/sync_pull.sh` 拉最新；任何确认后的本地改动立即 `bash scripts/sync_github.sh "说明"` 推回本仓库（其他软件/其他机器同规则）；推送前 `git status --short` 只应含本次改动。
 4. 版本号、`CHANGELOG.md`、`assets/example-001/` 基线三者同步更新。
 

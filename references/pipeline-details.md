@@ -256,7 +256,12 @@ python3 "$SK/scripts/make_srt.py" out_subtitles.srt
 V="01_成片_....mp4"
 # ① 机器验收（13 项，任何一项 FAIL 退出码 1）
 python3 "$SK/scripts/qa_check.py" --video "$V" --scenes scene_frames.json --cover "02_封面_....png"
-# ② 人工抽帧复核
+# ①b 观感验收（9 项：JS 报错/越界/裁切/同层重叠/最小字号/字幕手机字号/黑帧/≥2.5s 静帧/手机联系表）
+python3 "$SK/scripts/qa_visual.py" --video "$V" --scenes scene_frames.json --json qa_visual.json
+# ①c 三向数据一致性（口播↔字幕双向 + 画面↔口播/白名单）
+python3 "$SK/scripts/check_data_consistency.py" --json qa_consistency.json
+#   首次/画面新增数字：先 --write-allow 生成候选 → 人工逐项复核 → 保留 data_consistency_allow.json
+# ② 人工抽帧复核（另看 qa/qa_visual_mobile.jpg 手机宽度联系表）
 
 ffprobe -v error -show_entries format=duration,size,bit_rate -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,channels,sample_rate -of default=nw=1 "$V"
 ffmpeg -v error -i "$V" -f null - && echo DECODE_OK
@@ -267,7 +272,7 @@ python3 "$SK/scripts/qa_sheet.py" "$V" 0.0,4.2,13.3,30,60,90,120,142 qa_final 4 
 ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_whisper /tmp/chk.wav --model mlx-community/whisper-large-v3-turbo --language zh --output-dir /tmp --output-format txt
 ```
 
-逐项对照：帧数＝scene_frames 末 fb（+1 封面帧）；时长误差 ≤ 0.1s；响度 −15.4±0.5 LUFS；TP ≤ −1.0 dBFS；首帧=封面、第 2 帧=原视频首帧；无解码错误；moov 前置；qa 联系表无黑帧/字幕重叠/元素溢出；whisper 回读与文案一致。
+逐项对照：帧数＝scene_frames 末 fb（+1 封面帧）；时长误差 ≤ 0.1s；响度 −15.4±0.5 LUFS；TP ≤ −1.0 dBFS；首帧=封面、第 2 帧=原视频首帧；无解码错误；moov 前置；qa 联系表无黑帧/字幕重叠/元素溢出；whisper 回读与文案一致；`qa_visual` 9 项全 PASS；`check_data_consistency` 3 项全 PASS（口播数字=字幕数字；画面数字来源可解释）。
 
 ## 踩坑记录（务必避免）
 
@@ -300,6 +305,12 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_wh
 | 改名/改字后转场首帧仍是旧词 | `seg/clean/_last_<sid>.png` 缓存了上一轮尾帧 | 重合成前把 `seg/clean/_last_*.png` 移到备份目录（不直接删），让 `apply_trans` 重新抽尾帧 |
 | 顶栏改了但个别场景没变 | 顶栏来自 `ui/data.js` 的 `EP_MODULE`，全部 demo 场景共用 | 改 `data.js` 后重渲全部 demo 场景（`rename_item.py --apply` 会打印清单） |
 | 改品项后字幕/画面「盒」「支」打架 | 口播说的是「盒」 | 单位以口播为准，只换品项名与规格词；详见 `references/term-replacement.md` |
+| `qa_visual` 报「同层文字重叠」 | 新场景里两个文字块排到同一位置/行高压扁 | 看 JSON `dom.overlaps` 的 scene/t/a/b，改布局后只重渲该场景；跨层整屏浮层（有意叠化）不会报 |
+| `qa_visual` 报越界/裁切 | 固定宽高容器里文字变长（换品项/改数字/改文案） | 看 `off`/`clipped` 的 box：缩短文案、降字号或放松容器；重渲该场景 |
+| `qa_visual` 报长静帧 | 某段画面 2.5s+ 完全不动（少动画/漏了 Phase） | 看 freeze 起止时间对应场景，补数字滚动/进度或缩短该屏 |
+| `check_data_consistency` 报口播/字幕数字差异 | 字幕手改了数字、或 whisper 听错数字 | 归一化后（两=2、四星期=4周）仍差：以口播为准改字幕；是转写错就把 `audio_words.json` 对应数字改对再跑 |
+| `check_data_consistency` 报画面未声明数字 | 画面新增/改动数字不在口播与白名单里 | 确认是剧情模拟细节（如 6盒/18支）→ 重跑 `--write-allow` 并人工复核；若是口径数字→改回与口播一致 |
+| 改了白名单但校验仍 FAIL | allow 文件里写的是「6 盒」，归一化后为「6盒」 | allow 条目用归一化 token（数字+量词无空格）；直接看 `--write-allow` 输出格式 |
 
 ## 场景模板库（V2.4，演示场景起点）
 
