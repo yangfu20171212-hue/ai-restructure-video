@@ -18,7 +18,8 @@ cp "$SK/assets/ring.png" ring.png
 ## Step 0 环境自检与看片
 
 ```bash
-python3 "$SK/scripts/check_env.py"     # ffmpeg/编码器/Python库/字体/Chrome/whisper，缺失会打印修复命令
+bash "$SK/scripts/sync_pull.sh"        # 0) 拉最新 skill：落后自动快进；exit≠0 先处理（3=本地领先先推 / 4=分叉先 rebase）
+python3 "$SK/scripts/check_env.py"     # 1) ffmpeg/编码器/Python库/字体/Chrome/whisper，缺失会打印修复命令
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,channels,sample_rate -of default=nw=1 "$SRC"
 ```
 
@@ -272,6 +273,10 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_wh
 
 | 现象 | 原因 | 解法 |
 |---|---|---|
+| 明明别处改了 skill，本机却还是旧版 | 开工前没拉 | 铁律 12：Step 0 先 `bash $SK/scripts/sync_pull.sh`，绿灯才开工；别手工拷贝覆盖 |
+| `git push` 被拒（non-fast-forward / 远端有新提交） | 其他软件/机器先推过 | `sync_github.sh` 已自动 fetch + `pull --rebase` 再推；若 rebase 冲突：解冲突 → `git rebase --continue` → `git push origin HEAD` |
+| `sync_pull.sh` 返回 exit 3 | 本机有未推送提交（领先远端） | 先 `bash scripts/sync_github.sh "说明"` 推送，再开工 |
+| `sync_pull.sh` 返回 exit 4 | 本地与远端分叉（各有多余提交） | `git pull --rebase origin main` 解冲突后 `git push`，再开工 |
 | Swift `AVAssetReaderTrackOutput` 编译报错 | init 签名不匹配 | 改用 `AVAssetImageGenerator` 每 0.5s 取帧 + `VNDetectFaceRectanglesRequest`（track.swift 已如此） |
 | Whisper 后半段大段重复幻觉 | 传了 `--initial-prompt` 领域提示 | 不加 prompt；字幕按语义人工校对 |
 | Playwright `launch()` 报 Chromium 不存在 | 未下载内置浏览器 | `channel='chrome'` 用系统 Chrome |

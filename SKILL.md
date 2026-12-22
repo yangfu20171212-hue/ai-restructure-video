@@ -6,7 +6,7 @@ agent_created: true
 
 # AI重构医美 · 口播原片 → 完整成片
 
-> 版本 **V2.3.1**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。
+> 版本 **V2.3.2**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。
 
 ## 目标
 输入一条口播原片（李刚出镜），直接产出可发布的成套交付：成片（封面已写入第 1 帧）、封面 PNG、SRT、资料卡、视频号发布包、交付说明、模板副本。用户只提供视频时，自动完成其余一切；信息缺失时用最合理默认值推进并在交付说明里注明，不要停下来反复追问。**资料卡内容未给时，按本期主题自动起草一版（提示词＋测算表＋使用提醒），这是默认行为，不是例外。**
@@ -22,7 +22,10 @@ agent_created: true
 8. **资料卡自动起草**：李刚没给「本期带走」资料内容时**不追问**，按主题自动起草：①可直接复制的 AI 提示词 ②关键测算字段表（5–8 行，示例与本期模拟数据同口径）③提醒条＋领取关键词＋下期预告 → 写 `kit.json` 交 `make_kit.py` 出 04 PNG；关键词与 05 置顶评论一致；交付说明注明「资料卡按主题自动起草，可按实际口径替换」。规范见 `references/kit-card-spec.md`。
 9. **交付后必须** `present_files` 成片及关键文件，并把本次工作写入工作区记忆。
 10. **品项/术语替换标准化**：李刚说「把片中的 X 改成 Y」时不手改散落文本——统一走 `scripts/rename_item.py`：dry-run 看命中 → `--apply` 写入并输出「需重渲场景」（改 `ui/data.js` 顶栏＝全部 demo 场景重渲；改 `scenes_sX.js`＝仅 sX）→ 重渲 → `compose.py` → concat/封装 → `qa_check.py` → `--verify` 旧词零残留 → 更新 06 交付说明（MD5/大小/版本记录）→ 同步 `assets/example-001/`。SOP 见 `references/term-replacement.md`。
-11. **skill 变更必须同步 GitHub（实时）**：任何对本地 skill 的修改经确认后，立即执行 `bash $SK/scripts/sync_github.sh "本次改动说明"` 推送到 `yangfu20171212-hue/ai-restructure-video`；推送前 `git -C $SK status --short` 核对只含本次改动，禁止把渲染产物、临时文件、密钥带进仓库。
+11. **skill 双向同步 GitHub（所有软件/所有机器同一规则）**：
+    - **改完必推**：任何对本地 skill 的修改（不论谁改：WorkBuddy、其他 AI/软件、另一台机器）经确认后，立即 `bash $SK/scripts/sync_github.sh "本次改动说明"` 推送到 `yangfu20171212-hue/ai-restructure-video`；推送前 `git status --short` 核对只含本次改动，禁止把渲染产物、临时文件、密钥带进仓库。脚本会自动 fetch，若远端已有别处新提交则先 `pull --rebase` 再推（rebase 冲突需手工解决）。
+    - **只改本地不推送 = 违规**：别处（包括下次的自己）会拿到旧版。
+12. **开工前必须拉最新**：每次剪辑任务的第一步（流水线 Step 0）执行 `bash $SK/scripts/sync_pull.sh` —— 落后会自动快进并列出本次更新；输出非绿灯（exit 2 非 git 仓库 / exit 1 网络或冲突 / exit 3 本地领先待推 / exit 4 已分叉）必须按提示处理后再开工，**不得带着旧版 skill 剪辑**。交付说明（06）记录本次所用 `skill V<版本> @ <短 commit>`。
 
 ## 输入判定
 - 给了视频路径 → 直接开工。可选附加：主题词、期数 NNN、资料关键词（评论区回复什么）、资料内容。**资料内容未给 → 自动按主题起草（默认）；关键词未给 → 取口播里反复出现的那 2 个字。**
@@ -37,7 +40,7 @@ agent_created: true
 ## 十步流水线
 | 步 | 动作 | 工具/产出 | 门控 |
 |---|---|---|---|
-| 0 | 自检 `python3 $SK/scripts/check_env.py`；看片：`ffprobe` 记下时长/分辨率/帧率/音频 | — | env 全通过；竖屏 9:16 且人物居中；时长 ≤ 4 分钟 |
+| 0 | **先拉最新 skill**：`bash $SK/scripts/sync_pull.sh`（落后自动快进；exit≠0 先处理）；自检 `python3 $SK/scripts/check_env.py`；看片：`ffprobe` 记下时长/分辨率/帧率/音频 | — | env 全通过；竖屏 9:16 且人物居中；时长 ≤ 4 分钟 |
 | 1 | 转写：`python3 $SK/scripts/transcribe.py "$SRC" --workdir .` | audio.json/words.txt | 有词级时间戳 |
 | 2 | EDL：`suggest_edl.py --whisper audio_words.json --wav audio.wav` 出候选（重录/长停顿/首尾静音），人工复核后 `build_edl.py` → edl.json | candidates.json、edl.json | 重录段必须点中；TOTAL 比源短 4–8s，段数 10–15 |
 | 3 | 人声：按 EDL 切 48k 原声（12ms 淡入出）→ EQ/压缩 → 两遍 loudnorm | voice_master.wav | 142s 左右，-15.5 LUFS |
@@ -89,6 +92,7 @@ agent_created: true
 - 转场：类型变化边界首 5 帧有淡出叠影、第 6 帧起干净；demo→demo 无叠影。
 - 07 目录齐全；05 视频号包六项齐全；06 与实际一致（文件名、时长、大小）。
 - 术语一致性：`rename_item.py --verify` 零残留（旧品项名全片不得再出现）。
+- skill 版本：开工前 `sync_pull.sh` 绿灯（已是最新或已快进）；06 记录 `skill V<版本> @ <短 commit>`；本次若改了 skill，已 `sync_github.sh` 推送且 `git status` clean。
 
 ## 结束动作
 1. `present_files`：成片、封面、附赠资料、05、06（按此顺序）。
@@ -96,7 +100,7 @@ agent_created: true
 3. 写入 `.workbuddy/memory/YYYY-MM-DD.md`（当天日志：本期期数、主题、时长/帧数、EDL 摘要、交付路径）与 `MEMORY.md`（如产生新规则/新期数状态）。
 
 ## 资源
-- `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、sync_github.sh（GitHub 同步）
+- `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
 - `assets/ui/`：style.css、common.js、app.js、index.html（工作台 UI 基座）；`assets/ring.png`（PIP 外环）
 - `assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜
 - `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`README.md`、`CHANGELOG.md`

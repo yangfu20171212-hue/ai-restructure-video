@@ -2,6 +2,22 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.3.2 — 2026-12-22（开工先拉最新 + 改后必推：多软件协同规范）
+
+### 新增
+- `scripts/sync_pull.sh`：开工前拉取 GitHub 最新 skill。落后自动 `pull --ff-only --autostash` 快进并列出本次更新；本地有未提交改动先列出提醒；本地领先 exit 3（先推）、分叉 exit 4（先 rebase）、非 git 仓库 exit 2、网络失败 exit 1。
+- `scripts/sync_github.sh`：改写为「push 前自动 fetch，远端有新提交先 `pull --rebase` 再推」，避免其他软件先推后本机 push 被拒；working tree clean 时也报告远端状态。
+
+### 规范变更（SKILL.md）
+- 铁律 11 改写为双向同步：改完必推（任何软件/任何机器）、只改本地不推送=违规。
+- 新增铁律 12：开工前必须 `sync_pull.sh`，非绿灯先处理再开工，不得带旧版剪辑；06 记录 `skill V<版本> @ <短 commit>`。
+- Step 0 加入 `sync_pull.sh`；验收门控加「skill 版本」一项。
+
+### 验证（临时 clone 上）
+- 落后 1 个提交 → 自动快进并列更新 ✅
+- 落后 + 本地 dirty → autostash 快进，dirty 保留 ✅
+- 本地领先 1 个提交 → 提示 + exit 3 ✅
+
 ## V2.3.1 — 2026-12-22（其他软件 / 其他机器调用兼容修复）
 
 ### 修复
