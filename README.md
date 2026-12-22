@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.3.2**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.3.3**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -63,6 +63,7 @@ python3 ~/.workbuddy/skills/ai-restructure-video/scripts/check_env.py
 
 - **开工前先拉最新（必做）**：`bash scripts/sync_pull.sh` —— 落后自动快进并列出更新；exit 0 才开工；exit 3=本地领先先推、exit 4=分叉先 `git pull --rebase`、exit 1=网络/冲突。
 - **改完必须推（必做）**：`bash scripts/sync_github.sh "说明"` —— 任何软件/任何机器改了 skill 都要推回 GitHub（只改本地不推送 = 违规）；推送前自动 fetch，远端有新提交则先 `pull --rebase` 再推。
+- **豆包 / 云电脑 / 第三方 AI 客户端**：见 [`references/agent-onboarding.md`](references/agent-onboarding.md)（含可直接复制的「首次安装 / 每次开工前 / 改后推送」三段提示词与三端限制）。
 - **规范入口**：`SKILL.md`（agent 读它执行全流程）+ `references/*`。
 - **脚本级调用**：`scripts/*.py` 均为独立 CLI，按 `references/pipeline-details.md` 的命令顺序串起来即可（无 WorkBuddy 依赖，只需 Python3 + ffmpeg + Chrome + Swift）。
 - **基线复用**：新一期从 `assets/example-001/` 复制场景 JS 改业务内容；`assets/ui/` 为各期共用外壳。

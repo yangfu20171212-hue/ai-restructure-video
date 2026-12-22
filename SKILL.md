@@ -6,7 +6,7 @@ agent_created: true
 
 # AI重构医美 · 口播原片 → 完整成片
 
-> 版本 **V2.3.2**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。
+> 版本 **V2.3.3**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。
 
 ## 目标
 输入一条口播原片（李刚出镜），直接产出可发布的成套交付：成片（封面已写入第 1 帧）、封面 PNG、SRT、资料卡、视频号发布包、交付说明、模板副本。用户只提供视频时，自动完成其余一切；信息缺失时用最合理默认值推进并在交付说明里注明，不要停下来反复追问。**资料卡内容未给时，按本期主题自动起草一版（提示词＋测算表＋使用提醒），这是默认行为，不是例外。**
@@ -103,4 +103,4 @@ agent_created: true
 - `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
 - `assets/ui/`：style.css、common.js、app.js、index.html（工作台 UI 基座）；`assets/ring.png`（PIP 外环）
 - `assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜
-- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`README.md`、`CHANGELOG.md`
+- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`references/agent-onboarding.md`（豆包/第三方 AI 客户端接入与更新提示词）、`README.md`、`CHANGELOG.md`
