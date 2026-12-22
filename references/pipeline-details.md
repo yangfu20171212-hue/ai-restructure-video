@@ -190,6 +190,11 @@ ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_
   实现：`seg/clean/<id>.mp4` 为无转场原始段；`apply_trans()` 用 `-loop 1 -i seg/clean/_last_<prev>.png` ＋ `geq=a='255*pow(max(0,1-(T+0.0333)/D),2)'` 生成 alpha 逐帧衰减的叠层，`overlay` 后重编码 `seg/<id>.mp4`（帧数不变，总时长不变，音轨不动）。
   规则理由：类型变化处是「真人与工作台」切换，柔化更高级；demo→demo 两屏 UI 直切，溶解会出现文字叠影，保持硬切。
   `compose.py sX` 局部重渲时也会重做该场的转场（依赖 `seg/clean/<prev>.mp4` 的尾帧；若 prev 也改了，一起传 `compose.py sPrev sX`）。
+- **V2.6 自动处理（不用再记）**：
+  1) `compose.py` 每重建一个场景就自动删除它的 `seg/clean/_last_<sid>.png` 尾帧缓存 → 下游转场永远重新抽新尾帧，不会再出现「转场首帧残留旧文字」；
+  2) `compose.py <ids>` 会自动把「该场景之后、类型不同的下一场」一并加入重做（打印 `自动补做转场场景: sX`）→ 改 s0 只传 `compose.py s0` 也会自动重做 s1 的 s0→s1 转场；
+  3) 改场景 JS 后直接跑 `run_all.py --render s0,s1`，不要手工逐条敲（见 Step 13 的 V2.6 一键收尾）。
+- 注意：工程目录里**不要**再放旧版 `compose.py / render_scene.py` 等脚本副本（早期工程拷贝过 V2.0 版，会和 skill 版行为不一致）；所有命令都调 `$SK/scripts/...`。
 
 ## Step 8 声音设计与混音
 
@@ -252,6 +257,28 @@ python3 "$SK/scripts/make_srt.py" out_subtitles.srt
 
 ## Step 13 QA 门控（全过才算交付）
 
+### 13.0 一条命令（V2.6 起默认做法，人不用记命令）
+
+```bash
+SK=~/.workbuddy/skills/ai-restructure-video
+# A. 全量重新合成 → 三 QA → 归档 → 推送 skill（输出 final_v9.mp4）
+python3 "$SK/scripts/run_all.py" --build --audio final_audio_raw.wav --out final_v9.mp4 \
+    --cover "../AI重构医美_001_xxx/02_封面_xxx.png" --deliver "../AI重构医美_001_xxx" \
+    --push "feat(V2.6): ..."
+# B. 改了场景 JS：自动重建 scenes.js → 只重渲这几个 → 自动补下游转场 → 三 QA → 归档
+python3 "$SK/scripts/run_all.py" --render s0,s1 --audio final_audio_raw.wav --out final_v9.mp4 \
+    --deliver "../AI重构医美_001_xxx"
+# C. 已有成片：只跑三 QA + 归档
+python3 "$SK/scripts/run_all.py" --video final_v9.mp4 \
+    --cover "../AI重构医美_001_xxx/02_封面_xxx.png" --deliver "../AI重构医美_001_xxx"
+```
+
+脚本自动依次做：① `sync_pull.sh`（拉最新 skill，非绿灯只警告不中断）② 重建 `ui/scenes.js` → 重渲（若给 `--render`）③ `compose.py`（全量或受影响场景，自动清尾帧缓存＋自动补下游转场）→ concat → 混音 → `embed_cover.py` 写封面首帧 ④ 三 QA（日志与 JSON 写 `qa/`）⑤ `--push` 有值则 `sync_github.sh` 推 skill ⑥ `--deliver` 归档：覆盖 `01_成片_*.mp4`、更新 `06` 顶部参数（大小/帧数/响度/时长）并追加构建记录、重打 `07` 的 `ai-restructure-video_skill.zip`、同步手机联系表与 `QA_验收汇总.json` ⑦ 写 `qa/qa_summary.json`。
+**任一 QA FAIL → 退出码 1、不归档、不推送。** 退出码 0 才算完成。
+`--compose all` 与 `--build` 等价；不传 `--out` 默认输出 `final_auto.mp4`；音频按 `final_audio.wav` → `final_audio_raw.wav` 自动探测（必须是**未做封面静音偏移**的那版，`embed_cover.py` 会自己移 1 帧）。
+
+### 13.1 分步命令（调试单场景时用）
+
 ```bash
 V="01_成片_....mp4"
 # ① 机器验收（13 项，任何一项 FAIL 退出码 1）
@@ -302,7 +329,10 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_wh
 | 局部重渲后转场叠加两次发灰 | seg 文件已是转场版又被当原始段再次叠 | 原始段固定存 `seg/clean/`，转场永远从 clean 生成 |
 | 逐字点亮字不亮/全亮 | captions.json 没带 ct 或 ct 与字符数不一致 | 跑 `cap_timing.py`；`build_data.py` 有 ct 长度 WARN；改文案后必须重跑 |
 | 资料卡内容太长被裁 | 提示词超 300 字或表超 8 行 | 看 make_kit 输出 WARN；压提示词步骤、删表行，别缩 `fs` 下限 |
-| 改名/改字后转场首帧仍是旧词 | `seg/clean/_last_<sid>.png` 缓存了上一轮尾帧 | 重合成前把 `seg/clean/_last_*.png` 移到备份目录（不直接删），让 `apply_trans` 重新抽尾帧 |
+| 改名/改字后转场首帧仍是旧词 | `seg/clean/_last_<sid>.png` 缓存了上一轮尾帧 | V2.6 起 `compose.py` 重建场景后自动删除其尾帧缓存，无需手动清；若是旧工程/旧版脚本，先把 `seg/clean/_last_*.png` 移走再 compose |
+| 改了 `scenes_sX.js` 渲染却没生效 | 渲染读的是合并文件 `ui/scenes.js`，手工合并漏了 | V2.6 起 `render_scene.py` / `run_all.py` 渲染前自动重建 `ui/scenes.js`（有变化才写）；旧版需手工 `cat scenes_full.js scenes_s*.js > scenes.js` |
+| 只 `compose.py s0` 后 s0→s1 转场还是旧画面 | 转场叠在**下一场**首帧上，下一场没重做 | V2.6 起 `compose.py <ids>` 自动把类型变化的下游场景一起重做并打印；旧版需 `compose.py s0 s1` |
+| 工程目录里的 `compose.py` 行为跟文档不一样 | 早期工程拷贝了旧版脚本副本 | 一律调用 `$SK/scripts/...`（或 `run_all.py`），不要用工程根目录的旧副本 |
 | 顶栏改了但个别场景没变 | 顶栏来自 `ui/data.js` 的 `EP_MODULE`，全部 demo 场景共用 | 改 `data.js` 后重渲全部 demo 场景（`rename_item.py --apply` 会打印清单） |
 | 改品项后字幕/画面「盒」「支」打架 | 口播说的是「盒」 | 单位以口播为准，只换品项名与规格词；详见 `references/term-replacement.md` |
 | `qa_visual` 报「同层文字重叠」 | 新场景里两个文字块排到同一位置/行高压扁 | 看 JSON `dom.overlaps` 的 scene/t/a/b，改布局后只重渲该场景；跨层整屏浮层（有意叠化）不会报 |
@@ -323,7 +353,7 @@ python3 "$SK/scripts/new_scene.py" --type chat --id s5 --data chat.json \
 
 - 6 类：chat / bars / table / calendar / kpi / steps；数据里时间一律**场景内相对秒**（t0/dur 自动注入）。
 - `--register`：追加 scene_frames.json（需已有 fa/fb 或 `--fa --frames`）＋在 app.js 加 case。
-- 生成后：`build_data.py` 重建 data.js → `cat scenes_full.js scenes_s1.js … scenes_s5.js > scenes.js` → `render_scene.py s5`。
+- 生成后：`build_data.py` 重建 data.js → `render_scene.py s5`（V2.6 起自动重建 `ui/scenes.js`）或直接 `run_all.py --render s5`（重渲→自动补下游转场→三 QA→归档）。
 - 字段表：`references/scene-templates.md`。
 
 ## 视觉 V2.1 · 医疗美学工作台（2026-12-22 起）

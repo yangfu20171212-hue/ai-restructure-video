@@ -1,12 +1,12 @@
 ---
 name: ai-restructure-video
-description: 《AI重构医美》栏目的端到端成片流水线。当李刚提供口播原片（本地视频路径/附件，如 .mov/.mp4），或说「做一期AI重构医美」「把这条口播做成成片」「出成片」「剪成完整成片」「口播视频给你」「给我完整成片」时使用：从原片自动完成转写、去口误与停顿、调色、真人全屏+AI经营工作台演示+人脸跟踪圆形画中画、烧录字幕、原创音效铺底、自动建议剪辑点、分镜草稿、逐字点亮字幕、场景缓出转场、浅色产品摄影封面并写入成片第1帧、视频号标题/描述/热门标签发布包、按主题自动起草的「本期带走」资料卡、机器 QA + 观感 QA + 数据一致性三向校验，与 01–07 全套交付。
+description: 《AI重构医美》栏目的端到端成片流水线。当李刚提供口播原片（本地视频路径/附件，如 .mov/.mp4），或说「做一期AI重构医美」「把这条口播做成成片」「出成片」「剪成完整成片」「口播视频给你」「给我完整成片」「重新合成/出最终版」时使用：从原片自动完成转写、去口误与停顿、调色、真人全屏+AI经营工作台演示+人脸跟踪圆形画中画、烧录字幕、原创音效铺底、自动建议剪辑点、分镜草稿、逐字点亮字幕、场景缓出转场、浅色产品摄影封面并写入成片第1帧、视频号标题/描述/热门标签发布包、按主题自动起草的「本期带走」资料卡、机器 QA + 观感 QA + 数据一致性三向校验，收尾用 run_all.py 一条命令自动完成合成封装/三 QA/归档/推送，与 01–07 全套交付。
 agent_created: true
 ---
 
 # AI重构医美 · 口播原片 → 完整成片
 
-> 版本 **V2.5**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。V2.4：开场 5 秒钩子前置（铁律 13）＋场景模板库 new_scene.py（铁律 14）。V2.5：观感 QA 自动化 `qa_visual.py`（铁律 15）＋口播↔字幕↔画面三向数据一致性 `check_data_consistency.py`（铁律 16）。
+> 版本 **V2.6**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。V2.4：开场 5 秒钩子前置（铁律 13）＋场景模板库 new_scene.py（铁律 14）。V2.5：观感 QA 自动化 `qa_visual.py`（铁律 15）＋口播↔字幕↔画面三向数据一致性 `check_data_consistency.py`（铁律 16）。**V2.6：一键收尾 `run_all.py`（铁律 17）—— 一条命令自动完成「拉最新 skill → 重渲 → 合成（自动清尾帧缓存＋自动补下游转场）→ 封装封面首帧 → 三 QA → 推送 GitHub → 归档 01/06/07」；`render_scene.py` 自动合并 `scenes.js`；人不再需要记任何分步命令。**
 
 ## 目标
 输入一条口播原片（李刚出镜），直接产出可发布的成套交付：成片（封面已写入第 1 帧）、封面 PNG、SRT、资料卡、视频号发布包、交付说明、模板副本。用户只提供视频时，自动完成其余一切；信息缺失时用最合理默认值推进并在交付说明里注明，不要停下来反复追问。**资料卡内容未给时，按本期主题自动起草一版（提示词＋测算表＋使用提醒），这是默认行为，不是例外。**
@@ -25,13 +25,28 @@ agent_created: true
 11. **skill 双向同步 GitHub（所有软件/所有机器同一规则）**：
     - **改完必推**：任何对本地 skill 的修改（不论谁改：WorkBuddy、其他 AI/软件、另一台机器）经确认后，立即 `bash $SK/scripts/sync_github.sh "本次改动说明"` 推送到 `yangfu20171212-hue/ai-restructure-video`；推送前 `git status --short` 核对只含本次改动，禁止把渲染产物、临时文件、密钥带进仓库。脚本会自动 fetch，若远端已有别处新提交则先 `pull --rebase` 再推（rebase 冲突需手工解决）。
     - **只改本地不推送 = 违规**：别处（包括下次的自己）会拿到旧版。
-12. **开工前必须拉最新**：每次剪辑任务的第一步（流水线 Step 0）执行 `bash $SK/scripts/sync_pull.sh` —— 落后会自动快进并列出本次更新；输出非绿灯（exit 2 非 git 仓库 / exit 1 网络或冲突 / exit 3 本地领先待推 / exit 4 已分叉）必须按提示处理后再开工，**不得带着旧版 skill 剪辑**。交付说明（06）记录本次所用 `skill V<版本> @ <短 commit>`。
+12. **开工前必须拉最新**：每次剪辑任务的第一步（流水线 Step 0）执行 `bash $SK/scripts/sync_pull.sh` —— 落后会自动快进并列出本次更新；输出非绿灯（exit 2 非 git 仓库 / exit 1 网络或冲突 / exit 3 本地领先待推 / exit 4 已分叉）必须按提示处理后再开工，**不得带着旧版 skill 剪辑**。交付说明（06）记录本次所用 `skill V<版本> @ <短 commit>`。（用 `run_all.py` 收尾时会自动执行这一步，无需另跑。）
 13. **开场 5 秒钩子前置（V2.4，每期固化）**：`s0`（首个真人全屏）必须叠加 ①**主题问题卡**（两枚 chip：琥珀句＋薄荷句，与封面主标题同句/同义，0.35/0.55s 滑入，0.85s 出小字主张，3.98s 前淡出）＋ ②**身份条前置**（`李刚 ／ 品牌 创始人 ／ N 年医美行业`，0.15s 起左下显示，`s2` 自我介绍段仍保留）；文字带投影，不得遮脸/字幕；参考 `assets/example-001/scenes_full.js` 的 `scene_s0`。
 14. **场景模板库优先（V2.4）**：新一期 demo 场景先用 `python3 $SK/scripts/new_scene.py --type chat|bars|table|calendar|kpi|steps --id sX --data d.json --out ui/scenes_sX.js [--register]` 生成起点再微调，不要每期从零手写 15 个场景 JS；字段见 `references/scene-templates.md`。
 15. **观感 QA 自动化（V2.5，交付前必跑）**：`python3 $SK/scripts/qa_visual.py --video <成片> --scenes scene_frames.json --json qa_visual.json` 必须全 PASS：① 场景 JS 无报错 ② 文字不越界 1080×1920 ③ 不被容器裁切 ④ 同层文字不重叠（跨层整屏浮层不算）⑤ 正文最小字号 ≥13px @1080（14–17px 辅助标注仅统计）⑥ 字幕缩到 390px 宽后有效字号 ≥9px ⑦ 无黑帧 ⑧ 无 ≥2.5s 长静帧 ⑨ 输出手机宽度联系表 `qa/qa_visual_mobile.jpg`。任一 FAIL 先修再交付；联系表仍须人工扫一眼（机器只兜底，不替代观感）。改动场景后重跑。
 16. **三向数据一致性（V2.5，交付前必跑）**：`python3 $SK/scripts/check_data_consistency.py --json qa_consistency.json` 必须 3 项全 PASS：① 口播数字都在字幕中 ② 字幕数字都来自口播（数字+量词归一化：两个=2个、四周=四周、50 %=50%）③ 演示场景末段可见的带量词数字，全部来自口播或已人工确认的白名单 `data_consistency_allow.json`
     - 首次/新增画面专有数字：`--write-allow` 生成候选 → **人工逐项复核**（如 6盒/18支/50% 这类剧情模拟细节）→ 保留 `data_consistency_allow.json` 随工程走并同步到 `assets/example-001/`。
     - 改任何数字（口播重录、字幕、场景、封面）必须三处同步改，否则校验 FAIL；画面把 56盒 改成 58盒 也会被白名单拦截。
+17. **收尾全自动：一条命令 `run_all.py`（V2.6，取代手工逐条命令）**：从「改完场景/改完文案」到「交付成片」只跑这一条，**人不用记任何分步命令**：
+    ```bash
+    SK=~/.workbuddy/skills/ai-restructure-video
+    # A. 重新合成（全量）+ 三 QA + 归档 + 推送 skill
+    python3 "$SK/scripts/run_all.py" --build --audio final_audio_raw.wav --out final_v9.mp4 \
+        --cover "<交付目录>/02_封面_xxx.png" --deliver "<交付目录>" --push "提交说明"
+    # B. 改了某几个场景 JS（自动重建 scenes.js → 只重渲这几个 → 自动补合成下游转场 → 三 QA → 归档）
+    python3 "$SK/scripts/run_all.py" --render s0,s1 --audio final_audio_raw.wav --out final_v9.mp4 --deliver "<交付目录>"
+    # C. 已有成片只做三 QA + 归档
+    python3 "$SK/scripts/run_all.py" --video final_v9.mp4 --cover "<交付目录>/02_封面_xxx.png" --deliver "<交付目录>"
+    ```
+    - 脚本内部顺序固定：① `sync_pull.sh` 拉最新 ② `render_scene.py` 自动合并 `ui/scenes.js`、重渲 ③ `compose.py` **自动删除重做场景的旧尾帧缓存**、**自动把下一场类型变化的场景一并重做**（转场落在下一场首帧），`--build` 或未指定 `--render` 时全量重合成 → concat → 混入音轨 → `embed_cover.py` 写封面第 1 帧 ④ 三 QA（`qa_report.json` / `qa_visual.json` / `qa_consistency.json`）**任一 FAIL 立即停止，不归档、不推送** ⑤ `--push` 有值时 `sync_github.sh` 推送 skill ⑥ `--deliver` 归档：覆盖 `01_成片_*.mp4`、自动更新 `06` 顶部参数表（大小/帧数/响度/时长）并追加构建记录、重打 `07` 的 skill zip、同步手机联系表与 `QA_验收汇总.json`；写 `qa/qa_summary.json`。
+    - 退出码 0 才算完成；`qa/qa_summary.json` 是本次构建的唯一汇总凭据（含 MD5/字节/帧数/响度/skill 版本 commit/三 QA 结果）。
+    - **禁止**在 `run_all.py` 已覆盖的环节（合成→封装→三 QA→归档）再手敲散命令；禁止在 QA 未过的情况下手工拷贝成片到交付目录。局部手工命令仅在调试单场景时使用，正式成片必须回到 `run_all.py`。
+    - `--push` 仅在该轮任务明确要更新 GitHub 时使用（推送前默认先过三 QA）。skill 层面的改动确认后仍需推（铁律 11），推送由 `run_all.py --push` 或 `sync_github.sh` 二者其一执行，不要重复推送。
 
 ## 输入判定
 - 给了视频路径 → 直接开工。可选附加：主题词、期数 NNN、资料关键词（评论区回复什么）、资料内容。**资料内容未给 → 自动按主题起草（默认）；关键词未给 → 取口播里反复出现的那 2 个字。**
@@ -46,17 +61,17 @@ agent_created: true
 ## 十步流水线
 | 步 | 动作 | 工具/产出 | 门控 |
 |---|---|---|---|
-| 0 | **先拉最新 skill**：`bash $SK/scripts/sync_pull.sh`（落后自动快进；exit≠0 先处理）；自检 `python3 $SK/scripts/check_env.py`；看片：`ffprobe` 记下时长/分辨率/帧率/音频 | — | env 全通过；竖屏 9:16 且人物居中；时长 ≤ 4 分钟 |
+| 0 | **先拉最新 skill**：`bash $SK/scripts/sync_pull.sh`（落后自动快进；exit≠0 先处理；`run_all.py` 收尾时也会自动再拉一次）；自检 `python3 $SK/scripts/check_env.py`；看片：`ffprobe` 记下时长/分辨率/帧率/音频 | — | env 全通过；竖屏 9:16 且人物居中；时长 ≤ 4 分钟 |
 | 1 | 转写：`python3 $SK/scripts/transcribe.py "$SRC" --workdir .` | audio.json/words.txt | 有词级时间戳 |
 | 2 | EDL：`suggest_edl.py --whisper audio_words.json --wav audio.wav` 出候选（重录/长停顿/首尾静音），人工复核后 `build_edl.py` → edl.json | candidates.json、edl.json | 重录段必须点中；TOTAL 比源短 4–8s，段数 10–15 |
 | 3 | 人声：按 EDL 切 48k 原声（12ms 淡入出）→ EQ/压缩 → 两遍 loudnorm | voice_master.wav | 142s 左右，-15.5 LUFS |
 | 4 | 母版：全片调色 → base_graded.mp4；按 EDL 帧号裁拼 → base_cut.mp4 | base_cut.mp4 | 帧数 = round(total×30) |
 | 5 | 人脸跟踪：`swift scripts/track.swift` → face_track.json；`pip_extract.py --track` | pip_track.json | 缺失样本 ≤ 5% |
 | 6 | 设计：`plan_scenes.py` 起草分镜 → 改定 scene_frames.json；写 captions（源时间→成片时间，无 ct）→ `cap_timing.py --captions --words audio_words.json --edl edl.json` 补逐字时间 ct[]；各场景 `ui/scenes_s*.js`（demo 场景优先 `new_scene.py --type …` 模板生成）；`build_data.py --captions captions.json --scenes --module "模块|对象" --ai "助手"` 生成 ui/data.js；cat 各 scenes 拼 scenes.js | scene_frames.json、captions.json(带ct)、ui/data.js、scenes.js | build_data 无 ERROR/重叠；`preview.py` 看关键帧（字幕逐字点亮、无溢出/遮挡） |
-| 7 | 渲染：`render_scene.py` 逐场景（全量或仅改动场景）→ 先移走 `seg/clean/_last_*.png` 尾帧缓存 → `compose.py`（自动做类型变化边界的缓出转场，`--no-trans` 可关）→ concat → video_track.mp4 | gfx/ seg/ | 帧数一致、帧时间戳均匀、转场边界抽帧无残留（且叠影中不得出现旧品项/旧文字） |
+| 7 | 渲染：`render_scene.py` 逐场景（全量或仅改动场景；**自动重建 `ui/scenes.js`**，不用再手工 cat 合并）→ `compose.py`（自动做类型变化边界的缓出转场、**自动清本轮旧尾帧缓存**、**自动补下一场转场场景**；`--no-trans` 可关）→ concat → video_track.mp4（或直接 `run_all.py` 一条命令做到 Step 10） | gfx/ seg/ | 帧数一致、帧时间戳均匀、转场边界抽帧无残留（且叠影中不得出现旧品项/旧文字） |
 | 8 | 声音：写 `events.json`（音效事件表＋bed 参数）→ `make_audio.py --events events.json --voice voice_master.wav --out final_audio.wav` 出 sfx/bed/混音/两遍 loudnorm | events.json、sfx.wav、bed.wav、final_audio.wav | 成片响度 −15.4±0.6 LUFS，TP ≤ −1.0；sfx 峰值 ≤ 0.3 |
 | 9 | 封面：ImageGen 出空镜 → `make_cover.py`；`make_srt.py` 出 SRT；按主题起草 `kit.json` → `make_kit.py` 出资料卡 | 02/03/04 | 封面文字位置误差 ≤ 6px；资料卡无溢出（`fs` 未触底 0.72） |
-| 10 | 封装与交付：mux → `embed_cover.py` 写首帧 → `qa_check.py`（规格 13 项）→ `qa_visual.py`（观感 9 项＋手机联系表）→ `check_data_consistency.py`（三向数据 3 项）→ 05/06/07 → present_files | 01–07 | 三个 QA 全 PASS（+ 下列 QA 清单） |
+| 10 | 封装与交付：**首选一条命令** `run_all.py`（自动 合成→concat→mux→`embed_cover.py`→`qa_check.py` 13 项→`qa_visual.py` 9 项＋手机联系表→`check_data_consistency.py` 3 项→`--deliver` 归档 01/06/07→`--push` 推送 skill）；等价分步命令为 mux → `embed_cover.py` → 三 QA → 05/06/07 → present_files | 01–07 | `run_all.py` 退出码 0（三 QA 全 PASS＋归档完成） |
 
 详细命令、代码片段、坑与解法：**开工前读 `references/pipeline-details.md`**。
 
@@ -86,6 +101,7 @@ agent_created: true
 6. 收尾：更新 06 交付说明（版本记录、MD5、字节数、大小），把改后的场景文件同步到 `assets/example-001/`，`sync_github.sh` 推送。
 
 ## 验收门控（全过才交付）
+- **一键验收＋归档**：`python3 "$SK/scripts/run_all.py" --video <成片> --cover <封面> --deliver <交付目录>`（或 `--build` / `--render sX` 从合成开始跑）。脚本自动依次执行下列三条 QA，任一 FAIL 即停、不归档；全 PASS 才写 `01/06/07`，并把汇总写进 `qa/qa_summary.json`（MD5/字节/帧数/响度/帧数/skill 版本 commit/三 QA 结果）。
 - 先跑 `qa_check.py`：规格/帧数/解码/faststart/响度/首帧=封面 13 项全 PASS（退出码 0）。
 - 跑 `qa_visual.py`：9 项全 PASS（无 JS 报错/越界/裁切/同层重叠/小字/手机字幕字号/黑帧/长静帧/联系表）；打开 `qa/qa_visual_mobile.jpg` 人工扫一眼。
 - 跑 `check_data_consistency.py`：3 项全 PASS（口播↔字幕双向、画面↔口播/白名单）；`data_consistency_allow.json` 只放画面专有模拟数字且经人工复核。
@@ -108,7 +124,7 @@ agent_created: true
 3. 写入 `.workbuddy/memory/YYYY-MM-DD.md`（当天日志：本期期数、主题、时长/帧数、EDL 摘要、交付路径）与 `MEMORY.md`（如产生新规则/新期数状态）。
 
 ## 资源
-- `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、new_scene.py（V2.4 场景模板生成器：--list/--example/--register）、qa_visual.py（V2.5 观感 QA：排版/字号/黑帧/静帧/手机联系表）、check_data_consistency.py（V2.5 三向数字一致性校验）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
+- `scripts/`：run_all.py（V2.6 一键收尾：拉最新→渲染→合成→三 QA→推送→交付归档）、check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py（V2.6 自动重建 scenes.js）、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（V2.6 含转场＋自动清尾帧缓存/自动补下游转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、new_scene.py（V2.4 场景模板生成器：--list/--example/--register）、qa_visual.py（V2.5 观感 QA：排版/字号/黑帧/静帧/手机联系表）、check_data_consistency.py（V2.5 三向数字一致性校验）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
 - `assets/ui/`：style.css、common.js、app.js、index.html（工作台 UI 基座）；`assets/ring.png`（PIP 外环）
 - `assets/scene-templates/`：V2.4 场景模板库（chat/bars/table/calendar/kpi/steps，字段见 `references/scene-templates.md`）；`assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜、`consistency_allow_001.json`（画面专有数字白名单样本）
 - `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`references/agent-onboarding.md`（豆包/第三方 AI 客户端接入与更新提示词）、`references/scene-templates.md`（场景模板库字段说明）、`README.md`、`CHANGELOG.md`

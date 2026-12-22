@@ -22,7 +22,7 @@ python3 "$SK/scripts/new_scene.py" --type bars --id s15 --fa 4020 --frames 300 \
 cat bars.json | python3 "$SK/scripts/new_scene.py" --type bars --id s5 --scenes scene_frames.json --data - --out ui/scenes_s5.js
 ```
 
-生成后照旧：`build_data.py` 重建 data.js → `cat scenes_full.js scenes_s1.js … scenes_<id>.js > scenes.js` → `render_scene.py <id>` 渲染 → 加入 `compose.py` 的 scene_frames 列表。
+生成后：`build_data.py` 重建 data.js → `render_scene.py <id>` 渲染（V2.6 起自动合并 `scenes_full.js + scenes_s*.js → ui/scenes.js`，无需手工 cat；也可直接 `run_all.py --render <id>` 一步重渲+补转场+三 QA）→ 按 `scene_frames.json` 顺序合成。
 
 **时间约定**：数据 JSON 里所有时间（`at` / `startAt` / `resultAt` / `stepsAt` / `cellAt` …）都是**场景内相对秒**（`u = 成片秒 − t0`）；`t0`、`dur` 由脚本按 `fa/fb` 自动注入，不用自己换算。
 

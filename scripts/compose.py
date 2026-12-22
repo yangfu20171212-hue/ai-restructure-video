@@ -14,6 +14,9 @@
 产出: seg/<sid>.mp4 与 segs.txt（按 scene_frames.json 顺序，供 concat）；seg/clean/<sid>.mp4 为未加转场的原始合成段
 转场规则: 仅当相邻场景类型变化（full↔demo、full→end）时在 B 的首 N 帧做「A 尾帧淡出」缓出溶解；
           同类型（demo→demo）保持硬切，避免两屏文字叠影。
+局部重做自动处理（V2.6）:
+  - 指定场景重建后自动删除其尾帧缓存 seg/clean/_last_<sid>.png，下游转场改用新尾帧（不必手工清缓存）；
+  - 若指定场景的下一场类型变化（转场落在下一场首帧），自动把下一场一并加入重做列表并打印提示。
 """
 import json
 import os
@@ -95,13 +98,28 @@ if __name__ == "__main__":
     if '--trans' in args:
         i = args.index('--trans'); trans = int(args[i + 1]); args = args[:i] + args[i + 2:]
     ids = args
+    if ids:
+        # V2.6: 类型变化的转场落在「下一场」首帧 —— 指定场景重做时自动把它后面那个不同类型场景一并重做，
+        # 否则下游仍嵌着旧尾帧的转场（以前靠人记「改 s0 要 compose s0 s1」，现在自动补）。
+        wanted = set(ids)
+        for i, s in enumerate(SCENES):
+            if s['id'] in ids and i + 1 < len(SCENES) and SCENES[i + 1]['type'] != s['type']:
+                nxt = SCENES[i + 1]['id']
+                if nxt not in wanted:
+                    print(f"自动补做转场场景: {nxt}（{s['id']}→{nxt} 类型变化）", flush=True)
+                    wanted.add(nxt)
+        ids = [s['id'] for s in SCENES if s['id'] in wanted]
     os.makedirs('seg/clean', exist_ok=True)
     todo = [s for s in SCENES if (not ids or s['id'] in ids)]
     with ThreadPoolExecutor(max_workers=3) as ex:
         list(ex.map(build, todo))
-    # 同步 clean 副本（未加转场的原始段）
+    # 同步 clean 副本（未加转场的原始段）并清掉本轮重做场景的旧尾帧缓存
     for s in todo:
-        shutil.copyfile(f"seg/{s['id']}.mp4", f"seg/clean/{s['id']}.mp4")
+        sid = s['id']
+        shutil.copyfile(f"seg/{sid}.mp4", f"seg/clean/{sid}.mp4")
+        cache = f"seg/clean/_last_{sid}.png"
+        if os.path.exists(cache):
+            os.remove(cache)
     # 转场：仅类型变化的边界（full↔demo / full→end）
     for i in range(1, len(SCENES)):
         cur = SCENES[i]

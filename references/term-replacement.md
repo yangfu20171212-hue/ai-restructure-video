@@ -50,13 +50,25 @@ printf 's1\ns3\ns4\ns6\ns7\ns9\ns10\ns11\ns12\n' | xargs -P 5 -I{} python3 rende
 
 ## 3. 合成与封装
 
+**V2.6 起推荐一条命令**（自动合并 scenes.js、只重渲列出的场景、自动补下游转场、封装、三 QA、归档 06/07、推送 skill）：
+
+```bash
+SK=~/.workbuddy/skills/ai-restructure-video
+python3 "$SK/scripts/run_all.py" --render s1,s3,s4,s6,s7,s9,s10,s11,s12 \
+    --audio final_audio_raw.wav --out final_v9.mp4 \
+    --cover "<交付目录>/02_封面_xxx.png" --deliver "<交付目录>" --push "001 品项改名：X→Y"
+```
+退出码 0 才算完成；任一 QA FAIL 自动停止且不归档。
+
+分步命令（仅调试时用）：
+
 ```bash
 python3 compose.py                 # 自动带类型变化边界转场；--no-trans 可关
 # concat 顺序沿用 segs.txt；封面帧与音频沿用原工程（音轨不变）
 # 封装 → qa_check.py 13 项 PASS → 抽帧复核改字处
 ```
 
-- 只重渲了部分场景时，`compose.py` 只重做受影响段（读 `seg/clean/` 原件）；未改段的 `seg/*.mp4` 保留。
+- 只重渲了部分场景时，`compose.py` 只重做受影响段（读 `seg/clean/` 原件）；未改段的 `seg/*.mp4` 保留；V2.6 起它会自动清掉所重做场景的 `_last_<sid>.png` 缓存，并自动补做类型变化的下游场景转场。
 - 改字后**逐项抽帧**看：顶栏、群聊气泡、pill、表格表头、日历副标题，是否溢出或换行。
 - `qa_check.py --video final_vN.mp4 --scenes scene_frames.json --cover 02_封面.png`：全 PASS 再替换交付 01。
 - 成片 MD5/字节数/大小变化 → 更新 06 交付说明（新增本轮版本记录）与 `07` 的 zip。
@@ -77,5 +89,5 @@ python3 compose.py                 # 自动带类型变化边界转场；--no-tr
 | 改完字幕/画面出现「支」「盒」混乱 | 口播说的是「盒」，字幕被顺手改成「支」 | 单位以口播为准，只换品项名与规格词 |
 | 群聊气泡换行 | 新品项字数变长（如 4 字→3 字反而更短，通常无碍） | 单帧预览看气泡宽度 ≤ 332px，必要时缩短文案 |
 | `--map` 替换后残留「1ml 1ml」 | 长串没排前面，短串被二次命中 | 总是先长串后短串；`--verify` 兜底 |
-| 转场首帧叠影里还是旧品项 | `seg/clean/_last_*.png` 复用了上一轮尾帧缓存 | 重合成前把 `seg/clean/_last_*.png` 移到 `_bak_<ver>/`，再跑 `compose.py` |
+| 转场首帧叠影里还是旧品项 | `seg/clean/_last_*.png` 复用了上一轮尾帧缓存 | V2.6 起 `compose.py` 自动删除所重做场景的缓存；旧工程/旧脚本才需手工把 `seg/clean/_last_*.png` 移到 `_bak_<ver>/` 再跑 `compose.py` |
 | 旧词在交付 05/06 里残留 | 脚本只扫工程目录，交付目录在 iCloud | 交付目录手动改 06（05 通常不含品项），或用 `--dir` 指向交付目录再跑一次 `--verify` |

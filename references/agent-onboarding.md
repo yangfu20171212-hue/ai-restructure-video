@@ -6,11 +6,12 @@
 - 本机安装路径（三端统一）：`~/.workbuddy/skills/ai-restructure-video`
 - 规范入口：`SKILL.md`（唯一规范）＋ `references/`
 
-## 三条规则（与 SKILL.md 铁律 11/12 一致）
+## 四条规则（与 SKILL.md 铁律 11/12/17 一致）
 
 1. **开工前必拉**：`bash scripts/sync_pull.sh` —— 落后自动快进并列出更新；exit 0 才开工。
-2. **改完必推**：`bash scripts/sync_github.sh "说明"` —— 任何软件/任何机器改了 skill 都要推回 GitHub；推送前会自动 rebase 远端新提交（冲突会报错要求手工解决）。**只改本地不推 = 违规**。
+2. **改完必推**：`bash scripts/sync_github.sh "说明"`（或 `run_all.py ... --push "说明"`）—— 任何软件/任何机器改了 skill 都要推回 GitHub；推送前会自动 rebase 远端新提交（冲突会报错要求手工解决）。**只改本地不推 = 违规**。
 3. **汇报版本**：每次开工先报「skill 版本（SKILL.md 头部）+ `git log -1 --oneline`」。
+4. **收尾只记一条命令**：出成片/重合成/跑 QA/归档交付，一律 `python3 ~/.workbuddy/skills/ai-restructure-video/scripts/run_all.py ...`（V2.6，内部自动完成 拉最新→重渲→合成→封装→三 QA→推送→归档，任一 QA FAIL 即停）。**不要背/不要手敲** `compose.py`、`embed_cover.py`、`qa_check.py`、`qa_visual.py`、`check_data_consistency.py` 那些分步命令；只有调试单个场景时才用分步命令。
 
 ## 提示词 A · 首次安装 / 接入（贴给豆包一次）
 
@@ -53,6 +54,20 @@
 你改动过 ~/.workbuddy/skills/ai-restructure-video 下任何文件，必须立即执行：
 bash ~/.workbuddy/skills/ai-restructure-video/scripts/sync_github.sh "用一句话说明改了什么"
 然后把 git log -1 --oneline 的结果告诉我。不推送=违规（其他机器/软件会拿旧版）。
+```
+
+## 提示词 D · 出成片 / 重新合成 / 只做验收归档（V2.6 一键，只记这一条）
+
+```
+收尾只用一条命令，不要手敲分步命令：
+# 重新合成到新成片 + 三 QA + 归档交付 + 推送 skill（把路径换成实际值）
+python3 ~/.workbuddy/skills/ai-restructure-video/scripts/run_all.py \
+  --workdir "<工程目录>" --build --audio final_audio_raw.wav --out final_NN.mp4 \
+  --cover "<交付目录>/02_封面_xxx.png" --deliver "<交付目录>" --push "本次改动说明"
+# 改了某几个场景 JS：把 --build 换成 --render s0,s1（自动重建 scenes.js、自动补下游转场）
+# 已有成片只验收归档：把 --build 换成 --video final_v9.mp4（并且去掉 --audio/--out）
+要求：退出码 0 才算完成（三 QA 全 PASS + 已归档 + 已推送）；把返回的成片路径、MD5、字节数、帧数、三 QA 结果、
+skill 版本 commit 原样报给我；退出码非 0 就停下把失败项贴给我，不要手工绕过。
 ```
 
 ## 三端差异与限制（重要，别踩坑）

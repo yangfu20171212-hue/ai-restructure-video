@@ -2,6 +2,24 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.6 — 2026-12-22（一键收尾 run_all.py：人不用再记分步命令）
+
+### 新增
+- `scripts/run_all.py`：一条命令按固定顺序自动完成——① `sync_pull.sh` 拉最新 ② 重建 `ui/scenes.js`、（可选 `--render`）重渲场景 ③ 合成（全量 `--build`/`--compose all`，或仅受影响场景）→ concat → 混入音轨 → `embed_cover.py` 写封面首帧（`--out` 指定成片名）④ 三 QA（`qa_report.json` / `qa_visual.json` / `qa_consistency.json`，任一 FAIL 退出码 1、不归档不推送）⑤ `--push` 推送 skill（`sync_github.sh`）⑥ `--deliver` 归档：覆盖 `01_成片_*.mp4`、更新 `06` 顶部参数（大小/帧数/响度/时长）并追加自动构建记录、重打 `07` 的 skill zip、同步手机联系表与 `QA_验收汇总.json` ⑦ 写 `qa/qa_summary.json`（MD5/字节/帧数/响度/skill 版本 commit/三 QA 结果）。
+- 模式：`--build`（全量重合成）/ `--render s0,s1`（自动重建 scenes.js → 重渲 → 自动补合成下游转场）/ `--video`（已有成片只做三 QA + 归档）；`--skip-pull` `--skip-qa` `--verbose-qa` `--jobs` 可选。
+
+### 修复（以前靠人记的隐性坑）
+- `compose.py`：重建场景后**自动删除** `seg/clean/_last_<sid>.png` 尾帧缓存（不再需要手工清缓存）；局部重做时**自动把「类型变化的下一场」加入重做**（转场落在下一场首帧，打印 `自动补做转场场景: sX`），不再出现「改了 s0 只 compose s0 → s0→s1 转场还是旧画面」。
+- `render_scene.py`：渲染前**自动合并** `ui/scenes_full.js + ui/scenes_s*.js → ui/scenes.js`（结果有变化才写），改完场景 JS 直接重渲即生效，不再因忘记合并而渲染旧场景。
+- 文档明确：工程目录里早期拷贝的旧版 `compose.py` 等脚本副本不要再用，一律调 `$SK/scripts/`。
+
+### 规范
+- SKILL.md 升 V2.6：新增铁律 17（收尾全自动 `run_all.py`，禁止在已覆盖环节手敲散命令/未过 QA 手工拷成片）、铁律 12 注明 `run_all` 自动 pull；Step 0/7/10 与验收门控改为「`run_all.py` 退出码 0」；README / pipeline-details（Step 13.0 一键、13.1 分步、踩坑 3 条）同步。
+- `references/agent-onboarding.md`：第三方 AI 客户端提示词加「出成片/收尾用 run_all.py」一条命令；三端限制表更新。
+
+### 验证（001 最终成片 final_v9）
+- 用 `run_all.py --build --audio final_audio_raw.wav --out final_v9.mp4 --deliver ... --push ...` 实际跑通：全量重合成 → 三 QA 全 PASS → 06 参数自动更新 → 07 zip 重打 → GitHub 推送。详见 `references/episode-001-baseline.md`。
+
 ## V2.5 — 2026-12-22（观感 QA 自动化 + 三向数据一致性）
 
 ### 新增

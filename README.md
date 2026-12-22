@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.5**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.6**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -18,6 +18,7 @@
 | 发布 | 视频号发布包：标题 3 选 1（≤20 字）、描述 120–220 字、6–8 个标签（固定 `#AI重构医美`）、置顶评论、发布设置 |
 | 资料卡 | 李刚没给资料内容时**按主题自动起草**（提示词 + 测算字段表 + 提醒 + 领取关键词），出 04 PNG |
 | 验收 | `qa_check.py` 13 项机器验收（规格/帧数/解码/faststart/响度/首帧=封面等）+ `qa_visual.py` 观感验收（越界/裁切/重叠/最小字号/黑帧/静帧/390px 手机联系表）+ `check_data_consistency.py` 口播↔字幕↔画面三向数字一致性 + 术语一致性校验 |
+| 一键收尾 | `run_all.py`（V2.6）：一条命令自动完成「拉最新 skill → 重建 scenes.js → 重渲 → 合成（自动清尾帧缓存/补下游转场）→ concat+mux+封面首帧 → 三 QA → 推送 GitHub → 归档 01/06/07」；任一 QA FAIL 即停不交付 |
 
 ## 目录结构
 
@@ -34,6 +35,7 @@ ai-restructure-video/
 │   ├── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps）
 │   ├── qa_visual.py             # V2.5 观感 QA：排版/字号/重叠/黑帧/静帧/手机联系表
 │   ├── check_data_consistency.py# V2.5 口播↔字幕↔画面三向数字一致性
+│   ├── run_all.py               # V2.6 一键收尾：同步→重渲→合成→三 QA→推送→归档（只需记这一条）
 │   ├── sync_pull.sh             # 开工前拉最新 skill
 │   └── sync_github.sh           # 变更后推送到本仓库
 ├── assets/
@@ -66,6 +68,7 @@ python3 ~/.workbuddy/skills/ai-restructure-video/scripts/check_env.py
 
 ### 其他软件 / 脚本如何调用
 
+- **一键收尾（V2.6，首选）**：`python3 scripts/run_all.py --build --audio final_audio_raw.wav --out final_v9.mp4 --cover <封面png> --deliver <交付目录> [--push "说明"]` —— 自动同步 skill、合成封装、跑完三 QA（FAIL 即停）、归档 01/06/07、可选推送 GitHub；`--render s0,s1` 自动重建 `scenes.js` 并重渲重合成；`--video <成片>` 只做三 QA + 归档。详见 SKILL.md 铁律 17 与 `references/pipeline-details.md` Step 13.0。
 - **开工前先拉最新（必做）**：`bash scripts/sync_pull.sh` —— 落后自动快进并列出更新；exit 0 才开工；exit 3=本地领先先推、exit 4=分叉先 `git pull --rebase`、exit 1=网络/冲突。
 - **改完必须推（必做）**：`bash scripts/sync_github.sh "说明"` —— 任何软件/任何机器改了 skill 都要推回 GitHub（只改本地不推送 = 违规）；推送前自动 fetch，远端有新提交则先 `pull --rebase` 再推。
 - **豆包 / 云电脑 / 第三方 AI 客户端**：见 [`references/agent-onboarding.md`](references/agent-onboarding.md)（含可直接复制的「首次安装 / 每次开工前 / 改后推送」三段提示词与三端限制）。
@@ -78,8 +81,8 @@ python3 ~/.workbuddy/skills/ai-restructure-video/scripts/check_env.py
 
 ## 固定标准（每次改动必须遵守）
 
-1. `SKILL.md` 铁律 1–16 全程不可违反（不改人物/数据模拟/封面版式/发布包/合规/工作台顶栏/逐字字幕+转场/资料卡自动起草/present_files/品项替换标准化/GitHub 双向同步/开场钩子/模板库/观感 QA/三向数据一致性）。
-2. 验收门控全过才交付：`qa_check.py` 13 项 PASS + `qa_visual.py` 9 项 PASS + `check_data_consistency.py` 3 项 PASS + 抽帧复核 + `rename_item.py --verify` 零残留。
+1. `SKILL.md` 铁律 1–17 全程不可违反（不改人物/数据模拟/封面版式/发布包/合规/工作台顶栏/逐字字幕+转场/资料卡自动起草/present_files/品项替换标准化/GitHub 双向同步/开场钩子/模板库/观感 QA/三向数据一致性/收尾全自动 `run_all.py`）。
+2. 验收门控全过才交付：一条命令 `run_all.py` 退出码 0（`qa_check.py` 13 项 PASS + `qa_visual.py` 9 项 PASS + `check_data_consistency.py` 3 项 PASS 并自动归档）+ 抽帧复核 + `rename_item.py --verify` 零残留。
 3. **双向同步**：每次开工先 `bash scripts/sync_pull.sh` 拉最新；任何确认后的本地改动立即 `bash scripts/sync_github.sh "说明"` 推回本仓库（其他软件/其他机器同规则）；推送前 `git status --short` 只应含本次改动。
 4. 版本号、`CHANGELOG.md`、`assets/example-001/` 基线三者同步更新。
 

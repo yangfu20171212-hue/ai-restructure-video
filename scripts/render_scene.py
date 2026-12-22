@@ -13,6 +13,7 @@
   gfx/<sid>/00001.png ...   （full 场景为透明图层；demo/end 为不透明整幅）
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -20,9 +21,29 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
+def rebuild_scenes_js():
+    """V2.6: 渲染前自动把 ui/scenes_full.js + ui/scenes_s*.js 合并成 ui/scenes.js。
+    以前改了 scenes_sX.js 忘记 cat 合并，渲染出来的还是旧 scene（踩过坑）。只在合并结果有变化时写盘。"""
+    ui = Path("ui")
+    full = ui / "scenes_full.js"
+    if not full.exists():
+        return
+    parts = sorted(ui.glob("scenes_s*.js"),
+                   key=lambda p: (int(re.sub(r"\D", "", p.stem) or 0), p.name))
+    if not parts:
+        return
+    merged = "".join(p.read_text(encoding="utf-8") for p in [full] + parts)
+    out = ui / "scenes.js"
+    old = out.read_text(encoding="utf-8") if out.exists() else None
+    if old != merged:
+        out.write_text(merged, encoding="utf-8")
+        print(f"[auto] 已重建 ui/scenes.js（scenes_full.js + {len(parts)} 个 scenes_s*.js）", flush=True)
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit("用法: python3 render_scene.py <sid> [off0 off1]")
+    rebuild_scenes_js()
     sid = sys.argv[1]
     scenes = json.load(open("scene_frames.json", encoding="utf-8"))
     hit = [s for s in scenes if s["id"] == sid]
