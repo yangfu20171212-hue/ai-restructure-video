@@ -2,6 +2,20 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.4 — 2026-12-22（001 开场钩子前置 + 场景模板库）
+
+### 001 基线（视觉，第五轮）
+- `s0`（0–4.2s）新增开场钩子：主题问题双卡（与封面同句「店里都缺货了」/「还要少进货？」＋小字主张）＋身份条 0.15s 前置（s2 自我介绍段仍保留），文字带投影。
+- 仅重渲 s0（126 帧）→ 清 `seg/clean/_last_s0.png` → `compose.py s0 s1` → concat+封面首帧 → final_v8：154,847,591 字节 / MD5 `4820ab0a653ec226e026425b50c9f7a7` / 4339 帧 / 144.652s；qa_check 13 项 PASS；对比图 `10_开场钩子前置对比_V2.3_vs_V2.4.jpg`。
+
+### 工具（场景模板库）
+- 新增 `scripts/new_scene.py`：`--list / --print-example / --type / --id / --data(或 --example) / --fa --fb --frames / --scenes / --out / --register`；自动注入 `t0/dur`（数据里时间均为场景内相对秒）；`--register` 追加 scene_frames.json 并在 app.js 登记 case。
+- 新增 `assets/scene-templates/`：`chat`（群聊+AI 分析）、`bars`（柱状对比+结论卡）、`table`（数据表+高亮行+合计）、`calendar`（月历状态网格）、`kpi`（数字卡组+结论条）、`steps`（步骤清单+结论条）。
+- 文档：新增 `references/scene-templates.md`；SKILL.md 新增铁律 13（开场钩子前置）/14（模板库优先）；visual-spec 增 §12；pipeline-details 增模板库用法；001 baseline 更新。
+
+### 验证
+- 6 类模板用内置样例各生成 300 帧场景，从 /tmp 副本用 playwright 逐类渲染一帧检查通过；预览拼图见交付 07 `场景模板库_六类预览.jpg`。
+
 ## V2.3.3 — 2026-12-22（第三方 AI 客户端接入提示词）
 
 - 新增 `references/agent-onboarding.md`：给豆包（本机/Mac mini/云电脑）与其他 AI 客户端的三段可复制提示词（A 首次安装、B 每次开工前拉最新、C 改后推送），以及三端能力差异表（云电脑 Linux 不能跑 macOS 专属渲染链、只能改文案/脚本；无法执行命令的客户端退路）。

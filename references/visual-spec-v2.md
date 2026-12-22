@@ -86,3 +86,18 @@
 
 实现位置：`assets/ui/common.js`（`capTokens/capLit/capHTML`）、`scripts/cap_timing.py`（ct 生成）、`scripts/compose.py`（`apply_trans`）；场景 JS 与样式零改动。
 参数：逐字亮起时长 0.09s；暗显 0.36；柔光半径 16px；转场 5 帧、衰减 (1-u)^2；字幕尾字最迟 `b-0.12` 点亮（`cap_timing.py` 尾部压缩）。
+
+---
+
+## 12. V2.4 开场钩子前置 + 场景模板库（2026-12-22）
+
+### 12.1 开场 5 秒钩子（s0 真人全屏）
+- **主题问题卡**：与封面主标题同句（001：「店里都缺货了」琥珀 /「还要少进货？」薄荷），两枚 chip 并排（`left:58 top:198 width:964; flex gap:20`，高 100，圆角 22，`rgba(7,22,27,.74)`＋同色描边＋`backdrop-filter:blur(5px)`，字号 38/800）；0.35s / 0.55s 先后淡入上浮；0.85s 出小字主张（26px `#D9E8E7`＋text-shadow）；3.98s 起 0.2s 淡出（4.2s 转场前干净）。
+- **身份条前置**：复用 s2 样式（左侧 5px 渐变竖条＋「李刚」56px/900＋「品牌 创始人 / N 年医美行业」25px），`left:58 top:1304`，0.15s 滑入至场景结束；加投影 `0 2px 8px rgba(0,0,0,.85)` 保证浅色衣服底可读；s2 自我介绍段保留一份。
+- 约束：问题卡不得与字幕重复；不遮脸、不进字幕区（1508+）；不改口播/时长。
+
+### 12.2 场景模板库（new_scene.py）
+- 6 类模板：`assets/scene-templates/{chat,bars,table,calendar,kpi,steps}.js`；每个是 `function scene___ID__(t)`，数据注入 `/*__DATA__*/{}`（`t0/dur` 自动，其余时间均为场景内相对秒）。
+- 生成：`python3 $SK/scripts/new_scene.py --type chat --id s5 --scenes scene_frames.json --data d.json --out ui/scenes_s5.js [--register]`。
+- 生成后照旧：`build_data.py` → `cat … > scenes.js` → `render_scene.py <id>` → `compose.py`。
+- 适用边界：常见版式起点；双表匹配/决策树/循环图等复杂场面按 001 手改。

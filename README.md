@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.3.3**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.4**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -30,9 +30,11 @@ ai-restructure-video/
 │   ├── plan_scenes.py  cap_timing.py  build_data.py  render_scene.py  preview.py
 │   ├── compose.py  audio_kit.py  make_audio.py  make_srt.py  qa_sheet.py  qa_check.py
 │   ├── make_cover.py  cover_template.html  make_kit.py  kit_template.html  embed_cover.py
-│   └── rename_item.py           # 品项/术语替换 + 残留校验 + 重渲范围
+│   ├── rename_item.py           # 品项/术语替换 + 残留校验 + 重渲范围
+│   └── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps）
 │       sync_github.sh           # 变更后推送到本仓库
 ├── assets/
+│   ├── scene-templates/         # V2.4 场景模板库（6 类）＋字段说明 references/scene-templates.md
 │   ├── ui/                      # 工作台 UI 基座（style.css / common.js / app.js / index.html）
 │   ├── ring.png                 # PIP 外环
 │   └── example-001/             # 001 期完整基线（玻尿酸版）：15 场景 JS、data.js、captions、events、kit、05/06

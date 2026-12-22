@@ -301,6 +301,20 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_wh
 | 顶栏改了但个别场景没变 | 顶栏来自 `ui/data.js` 的 `EP_MODULE`，全部 demo 场景共用 | 改 `data.js` 后重渲全部 demo 场景（`rename_item.py --apply` 会打印清单） |
 | 改品项后字幕/画面「盒」「支」打架 | 口播说的是「盒」 | 单位以口播为准，只换品项名与规格词；详见 `references/term-replacement.md` |
 
+## 场景模板库（V2.4，演示场景起点）
+
+```bash
+python3 "$SK/scripts/new_scene.py" --list
+python3 "$SK/scripts/new_scene.py" --type chat --print-example          # 看样例数据
+python3 "$SK/scripts/new_scene.py" --type chat --id s5 --data chat.json \
+  --scenes scene_frames.json --out ui/scenes_s5.js [--register]
+```
+
+- 6 类：chat / bars / table / calendar / kpi / steps；数据里时间一律**场景内相对秒**（t0/dur 自动注入）。
+- `--register`：追加 scene_frames.json（需已有 fa/fb 或 `--fa --frames`）＋在 app.js 加 case。
+- 生成后：`build_data.py` 重建 data.js → `cat scenes_full.js scenes_s1.js … scenes_s5.js > scenes.js` → `render_scene.py s5`。
+- 字段表：`references/scene-templates.md`。
+
 ## 视觉 V2.1 · 医疗美学工作台（2026-12-22 起）
 
 在原 V2.0 基础上统一精修（全部在 `assets/ui/style.css` 末尾"V2.1 精修"段与 `common.js` 实现，各期场景无需重复写样式）：

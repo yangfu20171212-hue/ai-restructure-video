@@ -6,7 +6,7 @@ agent_created: true
 
 # AI重构医美 · 口播原片 → 完整成片
 
-> 版本 **V2.3.3**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。
+> 版本 **V2.4**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。V2.4：开场 5 秒钩子前置（铁律 13）＋场景模板库 new_scene.py（铁律 14）。
 
 ## 目标
 输入一条口播原片（李刚出镜），直接产出可发布的成套交付：成片（封面已写入第 1 帧）、封面 PNG、SRT、资料卡、视频号发布包、交付说明、模板副本。用户只提供视频时，自动完成其余一切；信息缺失时用最合理默认值推进并在交付说明里注明，不要停下来反复追问。**资料卡内容未给时，按本期主题自动起草一版（提示词＋测算表＋使用提醒），这是默认行为，不是例外。**
@@ -26,6 +26,8 @@ agent_created: true
     - **改完必推**：任何对本地 skill 的修改（不论谁改：WorkBuddy、其他 AI/软件、另一台机器）经确认后，立即 `bash $SK/scripts/sync_github.sh "本次改动说明"` 推送到 `yangfu20171212-hue/ai-restructure-video`；推送前 `git status --short` 核对只含本次改动，禁止把渲染产物、临时文件、密钥带进仓库。脚本会自动 fetch，若远端已有别处新提交则先 `pull --rebase` 再推（rebase 冲突需手工解决）。
     - **只改本地不推送 = 违规**：别处（包括下次的自己）会拿到旧版。
 12. **开工前必须拉最新**：每次剪辑任务的第一步（流水线 Step 0）执行 `bash $SK/scripts/sync_pull.sh` —— 落后会自动快进并列出本次更新；输出非绿灯（exit 2 非 git 仓库 / exit 1 网络或冲突 / exit 3 本地领先待推 / exit 4 已分叉）必须按提示处理后再开工，**不得带着旧版 skill 剪辑**。交付说明（06）记录本次所用 `skill V<版本> @ <短 commit>`。
+13. **开场 5 秒钩子前置（V2.4，每期固化）**：`s0`（首个真人全屏）必须叠加 ①**主题问题卡**（两枚 chip：琥珀句＋薄荷句，与封面主标题同句/同义，0.35/0.55s 滑入，0.85s 出小字主张，3.98s 前淡出）＋ ②**身份条前置**（`李刚 ／ 品牌 创始人 ／ N 年医美行业`，0.15s 起左下显示，`s2` 自我介绍段仍保留）；文字带投影，不得遮脸/字幕；参考 `assets/example-001/scenes_full.js` 的 `scene_s0`。
+14. **场景模板库优先（V2.4）**：新一期 demo 场景先用 `python3 $SK/scripts/new_scene.py --type chat|bars|table|calendar|kpi|steps --id sX --data d.json --out ui/scenes_sX.js [--register]` 生成起点再微调，不要每期从零手写 15 个场景 JS；字段见 `references/scene-templates.md`。
 
 ## 输入判定
 - 给了视频路径 → 直接开工。可选附加：主题词、期数 NNN、资料关键词（评论区回复什么）、资料内容。**资料内容未给 → 自动按主题起草（默认）；关键词未给 → 取口播里反复出现的那 2 个字。**
@@ -46,7 +48,7 @@ agent_created: true
 | 3 | 人声：按 EDL 切 48k 原声（12ms 淡入出）→ EQ/压缩 → 两遍 loudnorm | voice_master.wav | 142s 左右，-15.5 LUFS |
 | 4 | 母版：全片调色 → base_graded.mp4；按 EDL 帧号裁拼 → base_cut.mp4 | base_cut.mp4 | 帧数 = round(total×30) |
 | 5 | 人脸跟踪：`swift scripts/track.swift` → face_track.json；`pip_extract.py --track` | pip_track.json | 缺失样本 ≤ 5% |
-| 6 | 设计：`plan_scenes.py` 起草分镜 → 改定 scene_frames.json；写 captions（源时间→成片时间，无 ct）→ `cap_timing.py --captions --words audio_words.json --edl edl.json` 补逐字时间 ct[]；各场景 `ui/scenes_s*.js`；`build_data.py --captions captions.json --scenes --module "模块|对象" --ai "助手"` 生成 ui/data.js；cat 各 scenes 拼 scenes.js | scene_frames.json、captions.json(带ct)、ui/data.js、scenes.js | build_data 无 ERROR/重叠；`preview.py` 看关键帧（字幕逐字点亮、无溢出/遮挡） |
+| 6 | 设计：`plan_scenes.py` 起草分镜 → 改定 scene_frames.json；写 captions（源时间→成片时间，无 ct）→ `cap_timing.py --captions --words audio_words.json --edl edl.json` 补逐字时间 ct[]；各场景 `ui/scenes_s*.js`（demo 场景优先 `new_scene.py --type …` 模板生成）；`build_data.py --captions captions.json --scenes --module "模块|对象" --ai "助手"` 生成 ui/data.js；cat 各 scenes 拼 scenes.js | scene_frames.json、captions.json(带ct)、ui/data.js、scenes.js | build_data 无 ERROR/重叠；`preview.py` 看关键帧（字幕逐字点亮、无溢出/遮挡） |
 | 7 | 渲染：`render_scene.py` 逐场景（全量或仅改动场景）→ 先移走 `seg/clean/_last_*.png` 尾帧缓存 → `compose.py`（自动做类型变化边界的缓出转场，`--no-trans` 可关）→ concat → video_track.mp4 | gfx/ seg/ | 帧数一致、帧时间戳均匀、转场边界抽帧无残留（且叠影中不得出现旧品项/旧文字） |
 | 8 | 声音：写 `events.json`（音效事件表＋bed 参数）→ `make_audio.py --events events.json --voice voice_master.wav --out final_audio.wav` 出 sfx/bed/混音/两遍 loudnorm | events.json、sfx.wav、bed.wav、final_audio.wav | 成片响度 −15.4±0.6 LUFS，TP ≤ −1.0；sfx 峰值 ≤ 0.3 |
 | 9 | 封面：ImageGen 出空镜 → `make_cover.py`；`make_srt.py` 出 SRT；按主题起草 `kit.json` → `make_kit.py` 出资料卡 | 02/03/04 | 封面文字位置误差 ≤ 6px；资料卡无溢出（`fs` 未触底 0.72） |
@@ -100,7 +102,7 @@ agent_created: true
 3. 写入 `.workbuddy/memory/YYYY-MM-DD.md`（当天日志：本期期数、主题、时长/帧数、EDL 摘要、交付路径）与 `MEMORY.md`（如产生新规则/新期数状态）。
 
 ## 资源
-- `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
+- `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、new_scene.py（V2.4 场景模板生成器：--list/--example/--register）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
 - `assets/ui/`：style.css、common.js、app.js、index.html（工作台 UI 基座）；`assets/ring.png`（PIP 外环）
-- `assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜
-- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`references/agent-onboarding.md`（豆包/第三方 AI 客户端接入与更新提示词）、`README.md`、`CHANGELOG.md`
+- `assets/scene-templates/`：V2.4 场景模板库（chat/bars/table/calendar/kpi/steps，字段见 `references/scene-templates.md`）；`assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜
+- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`references/agent-onboarding.md`（豆包/第三方 AI 客户端接入与更新提示词）、`references/scene-templates.md`（场景模板库字段说明）、`README.md`、`CHANGELOG.md`
