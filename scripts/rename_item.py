@@ -123,7 +123,12 @@ def main():
         if hits:
             print('\nFAIL：仍有 %d 处旧词残留，需全部替换后再渲染' % hits)
             sys.exit(1)
-        print('PASS：无旧词残留（%d 个词，扫描 %d 个文件）' % (len(olds), len(target_files(d))))
+        tf = target_files(d)
+        if not tf:
+            print('WARN：--dir 未发现任何可校验文件（ui/data.js、ui/scenes_s*.js、captions*.json、05/06 等）')
+            print('      请确认 --dir 指向当期工程目录（含 ui/），而不是空目录或 skill 目录')
+            sys.exit(2)
+        print('PASS：无旧词残留（%d 个词，扫描 %d 个文件）' % (len(olds), len(tf)))
         sys.exit(0)
 
     maps = []

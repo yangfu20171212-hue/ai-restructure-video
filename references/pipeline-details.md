@@ -138,8 +138,8 @@ C = [(0.30,1.58,"你们店里，有没有{ y:这样的情况}？"), ...]
 映射脚本（用 build_edl 的 src2final）：
 
 ```python
-import json, importlib.util
-spec=importlib.util.spec_from_file_location('b','/Users/apple/.workbuddy/skills/ai-restructure-video/scripts/build_edl.py')
+import os, json, importlib.util
+spec=importlib.util.spec_from_file_location('b', os.path.join(SK,'scripts/build_edl.py'))  # SK=~/.workbuddy/skills/ai-restructure-video（或你 clone 的路径）
 b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
 edl=json.load(open('edl.json')); C=importlib.import_module('captions_src').C
 caps=[]

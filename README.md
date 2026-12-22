@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.3**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.3.1**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -65,6 +65,8 @@ python3 ~/.workbuddy/skills/ai-restructure-video/scripts/check_env.py
 - **脚本级调用**：`scripts/*.py` 均为独立 CLI，按 `references/pipeline-details.md` 的命令顺序串起来即可（无 WorkBuddy 依赖，只需 Python3 + ffmpeg + Chrome + Swift）。
 - **基线复用**：新一期从 `assets/example-001/` 复制场景 JS 改业务内容；`assets/ui/` 为各期共用外壳。
 - **改词不改剪**：`scripts/rename_item.py` 统一替换片中品项/术语，并给出需重渲场景。
+- **字体路径自动适配**：`cover_template.html` / `kit_template.html` 里的思源黑体引用在运行时由 `make_cover.py` / `make_kit.py` 自动替换为本机字体目录（`~/Library/Fonts` → `/Library/Fonts` → `assets/fonts`），换机器不用改模板。
+- **校验防呆**：`rename_item.py --verify` 在 `--dir` 扫不到工程文件（空目录/误指 skill 目录）时输出 WARN 并以 exit 2 退出，不会假 PASS。
 
 ## 固定标准（每次改动必须遵守）
 

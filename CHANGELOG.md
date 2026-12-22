@@ -2,6 +2,18 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.3.1 — 2026-12-22（其他软件 / 其他机器调用兼容修复）
+
+### 修复
+- `make_cover.py` / `make_kit.py`：模板里写死的 `file:///Users/apple/Library/Fonts/` 改为运行时解析本机字体目录（`~/Library/Fonts` → `/Library/Fonts` → `assets/fonts` → `/System/Library/Fonts`），换机器/换用户不用改模板；本机渲染封面与交付 02 逐像素一致。
+- `rename_item.py --verify`：`--dir` 扫不到任何工程文件时不再假 PASS，改为 WARN + exit 2（防误指空目录/skill 目录）。
+- `references/pipeline-details.md`：示例代码中的绝对路径改为 `os.path.join(SK,'scripts/build_edl.py')`。
+
+### 验证（从 GitHub 全新 clone 模拟另一台机器）
+- `git clone` 到 `/tmp` → `check_env.py` 17 项全绿（从非仓库 cwd 调用）。
+- 从 `/tmp` 调用 clone 内 `make_cover.py` / `make_kit.py` 渲染 1080×1920 成功（字体正常、无缺字）；封面与交付 02 PIXEL-IDENTICAL。
+- `rename_item.py --verify`：空目录 exit 2 WARN、clone 目录（无 ui/）exit 2 WARN、真实工程目录 exit 0 PASS（扫描 13 文件）。
+
 ## V2.3 — 2026-12-22（001 期品项改名 + 标准化 + GitHub 托管）
 
 ### 基线变更

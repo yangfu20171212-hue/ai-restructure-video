@@ -14,7 +14,7 @@
   --title-size 主标题基准字号（默认 148；超宽时自动缩小，最小 92）
   --bg-pos    背景裁切锚点：center（默认）/ top / bottom
 """
-import argparse, base64, io, os, sys, tempfile
+import argparse, base64, io, os, re, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -38,8 +38,17 @@ def prep_bg(path, anchor="center"):
     buf = io.BytesIO(); im.save(buf, "JPEG", quality=93)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
+def fix_font_dir(tpl):
+    """模板里思源黑体写死 file:///Users/<用户>/Library/Fonts/ —— 其他机器/软件调用时按本机真实字体目录替换。"""
+    for d in (Path.home() / "Library/Fonts", Path("/Library/Fonts"),
+              HERE.parent / "assets" / "fonts", Path("/System/Library/Fonts")):
+        if (d / "SourceHanSansSC-Regular.otf").exists() or (d / "SourceHanSansSC-Heavy.otf").exists():
+            return re.sub(r"file:///Users/[^/\"']+/Library/Fonts/", "file://%s/" % d, tpl)
+    return tpl
+
+
 def render_html(a, bg_uri):
-    tpl = (HERE / "cover_template.html").read_text(encoding="utf-8")
+    tpl = fix_font_dir((HERE / "cover_template.html").read_text(encoding="utf-8"))
     l3 = ""
     if a.line3:
         l3 = '<div class="tline l3">%s</div>' % a.line3

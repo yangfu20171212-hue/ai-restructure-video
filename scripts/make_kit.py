@@ -32,6 +32,7 @@ kit.json 结构（字段都有默认，最少只需 title + cards + foot）：
 - 渲染后 JS 自动按 1920 高度收缩字号（--fs 1.0 → 0.72），仍溢出会打印警告。
 """
 import argparse, json, sys, tempfile
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -81,8 +82,17 @@ def esc_cards(cards):
     return "\n".join(out)
 
 
+def fix_font_dir(tpl):
+    """模板里思源黑体写死 file:///Users/<用户>/Library/Fonts/ —— 其他机器/软件调用时按本机真实字体目录替换。"""
+    for d in (Path.home() / "Library/Fonts", Path("/Library/Fonts"),
+              HERE.parent / "assets" / "fonts", Path("/System/Library/Fonts")):
+        if (d / "SourceHanSansSC-Regular.otf").exists() or (d / "SourceHanSansSC-Heavy.otf").exists():
+            return re.sub(r"file:///Users/[^/\"']+/Library/Fonts/", "file://%s/" % d, tpl)
+    return tpl
+
+
 def build_html(spec):
-    tpl = (HERE / "kit_template.html").read_text(encoding="utf-8")
+    tpl = fix_font_dir((HERE / "kit_template.html").read_text(encoding="utf-8"))
     ep = str(spec.get("ep", "001"))
     total = str(spec.get("total", 100))
     rep = {
