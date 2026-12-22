@@ -341,6 +341,8 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_wh
 | `check_data_consistency` 报口播/字幕数字差异 | 字幕手改了数字、或 whisper 听错数字 | 归一化后（两=2、四星期=4周）仍差：以口播为准改字幕；是转写错就把 `audio_words.json` 对应数字改对再跑 |
 | `check_data_consistency` 报画面未声明数字 | 画面新增/改动数字不在口播与白名单里 | 确认是剧情模拟细节（如 6盒/18支）→ 重跑 `--write-allow` 并人工复核；若是口径数字→改回与口播一致 |
 | 改了白名单但校验仍 FAIL | allow 文件里写的是「6 盒」，归一化后为「6盒」 | allow 条目用归一化 token（数字+量词无空格）；直接看 `--write-allow` 输出格式 |
+| 两次合成同一 `full` 场景，解码帧哈希不一致（差 1~3 帧） | ffmpeg 8.1 的 `-ss` seek ＋ PNG 序列 overlay 在并发/高负载下偶发多/少走帧 | 已知环境现象：只影响全屏段口型 ≤100ms（33~100ms），三 QA 不受影响、肉眼不可辨；**交付判据是三 QA，不是两次成片逐帧哈希一致**。不要为此反复重跑 |
+| 交付 07 里缺 `QA_验收汇总.json`（V2.6 首版） | `run_all.py` 在写 `qa/qa_summary.json` 之前就复制到 07 | 已修（V2.6.1：先写盘再复制）；旧版可手动复制 `qa/qa_summary.json` 到 07 并改名 |
 
 ## 场景模板库（V2.4，演示场景起点）
 

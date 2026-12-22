@@ -416,10 +416,6 @@ def deliver_all(deliver, video, cover, workdir, info, qa_dir):
             shutil.copy2(sheet, sdst)
             log(f"07 手机联系表已更新 → {sdst.name}", "✅")
             out["mobile_sheet"] = str(sdst)
-        sj = qa_dir / "qa_summary.json"
-        if sj.exists():
-            shutil.copy2(sj, d07 / "QA_验收汇总.json")
-            out["qa_summary_copy"] = str(d07 / "QA_验收汇总.json")
     else:
         log("交付目录没有 07_* 子目录，跳过 zip/联系表归档", "⚠️")
     return out
@@ -572,7 +568,14 @@ def main():
         else:
             log("未给 --deliver：只出成片与 QA 报告，不改交付目录")
 
-        (qa_dir / "qa_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+        sj = qa_dir / "qa_summary.json"
+        sj.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+        # 验收汇总先落盘再复制到交付 07（V2.6.1 修：原先在写盘前复制，首次运行永远缺这个文件）
+        if deliver:
+            d07s = sorted(deliver.glob("07_*"))
+            if d07s:
+                shutil.copy2(sj, d07s[0] / "QA_验收汇总.json")
+                print(f"   验收汇总已复制: {d07s[0] / 'QA_验收汇总.json'}")
 
         print(f"\n{'=' * 64}")
         print(f"✅ 全部完成（{round(time.time() - t_start, 1)}s）")

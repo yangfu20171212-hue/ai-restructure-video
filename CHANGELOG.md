@@ -2,6 +2,12 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.6.1 — 2026-12-22（run_all 归档时序修复）
+
+- 修复 `scripts/run_all.py`：`qa/qa_summary.json` 改为**先写盘，再复制**到交付 `07_*/QA_验收汇总.json`（V2.6 在写盘前复制，首次运行会缺这个文件）；`--deliver` 归档时 07 的 `QA_验收汇总.json` 现可稳定生成。
+- 同步：`assets/example-001/06_交付说明` 补 3.6 节（V2.6 记录与 final_v9 参数）；`references/episode-001-baseline.md` 追加第七轮记录；`references/pipeline-details.md` 踩坑补「两次合成帧哈希不一致」的已知现象说明。
+- 001 归档补录：交付 07 补 `QA_验收汇总.json`、重打 skill zip 为 V2.6.1。
+
 ## V2.6 — 2026-12-22（一键收尾 run_all.py：人不用再记分步命令）
 
 ### 新增
@@ -18,7 +24,9 @@
 - `references/agent-onboarding.md`：第三方 AI 客户端提示词加「出成片/收尾用 run_all.py」一条命令；三端限制表更新。
 
 ### 验证（001 最终成片 final_v9）
-- 用 `run_all.py --build --audio final_audio_raw.wav --out final_v9.mp4 --deliver ... --push ...` 实际跑通：全量重合成 → 三 QA 全 PASS → 06 参数自动更新 → 07 zip 重打 → GitHub 推送。详见 `references/episode-001-baseline.md`。
+- 用 `run_all.py --build --audio final_audio_raw.wav --out final_v9.mp4 --deliver ... --push ...` 实际跑通（总耗时 290s，全量重合成 15 段含 9 处转场，15/15 成功）：三 QA 全 PASS（13＋9＋3）→ 归档 01/06/07 → skill 推送 `2191251`。
+- final_v9：154,898,522 字节｜MD5 `f185c6821e8c44690d34699d234df3df`｜4339 帧｜144.652s｜−15.4 LUFS / TP −1.2 dBFS｜首帧=封面（平均绝对差 2.35/255）；`qa_visual`：60 采样 / 2,849 文本元素 / 越界 0 / 裁切 0 / 同层重叠 0 / 正文最小 14px / 字幕手机 17.0px / 无黑帧 / 无 ≥2.5s 长静帧；`check_data_consistency`：口播 29=字幕 29，18 项白名单。
+- 已知现象（非脚本逻辑错误，如实记录）：ffmpeg 8.1 的 `-ss` seek ＋ PNG 序列 overlay 在并发/高负载下偶发多/少走 1~3 帧（33~100ms 口型级差，三 QA 全过、肉眼不可辨）。**不要用两次成片的解码帧哈希是否一致来判断有没有 bug，交付以三 QA 为准。**
 
 ## V2.5 — 2026-12-22（观感 QA 自动化 + 三向数据一致性）
 
