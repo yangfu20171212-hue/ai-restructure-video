@@ -382,3 +382,22 @@ AI重构医美_NNN_<主题>/
 ├── 06_交付说明_制作规范与分镜时间线.md
 └── 07_模板_封面与视频号发布包/
 ```
+
+## 术语 / 仪器 / 产品配图（V2.8，铁律 18）
+
+口播里出现专业术语、仪器、产品时「一术语一张」配图，让机制看得见。完整规范：`references/term-visual-spec.md`；词库：`assets/term-library/terms.json`。
+
+1. **扫词**：`python3 $SK/scripts/term_assets.py scan --captions captions.json [--write-draft term_assets/terms.json]`（按词库最长匹配；没命中但确属专业词的，往词库 `terms` 里补 `term/aliases/category/visual/caption` 再扫）。
+2. **底图**：
+   - `concept` / `material`：`image_gen` 出**无字** 9:16 浅色医疗插画（每批 ≤ 6 张；主体居中、上下留白；画面里不许出现任何字）；存 `term_assets/raw/NN.png`；拼 300×533 联系表先肉眼复核构图。
+   - `device` / `product` / `brand`：只用厂商官方图 / 机构实拍 / 授权图，存 `raw/` 并写 `credit`；**不得 AI 生成外观**；没有图就不配。
+3. **清单**：改定 `term_assets/terms.json`（`title` 用 `**关键词**` 上色、`sub` 一句话、`bg` 无字底图、`img` 输出名、`status` 改 `done`；实物图填 `source_type` 与 `credit`）。示例：`assets/term-library/example-四大材料.terms.json`。
+4. **出卡**：`python3 $SK/scripts/make_term_card.py --spec term_assets/terms.json [--only 01,03]` → `term_assets/NN_xxx.png`（1080×1920，自动缩字号、避孤字、按来源切页脚）。
+5. **进画面**：`python3 $SK/scripts/new_scene.py --type term --id s6 --scenes scene_frames.json --data term_s6.json --out ui/scenes_s6.js --register`；`img` 相对 `ui/index.html` 写 `../term_assets/xx.png`；字段见 `references/scene-templates.md`。
+6. **校验**：`python3 $SK/scripts/term_assets.py check --dir . --json term_assets/check.json` 必须 PASS（无 todo、缺图、尺寸 1080×1920、无绝对化用语、实物类未被 AI 冒充、实物图有 credit）。改了术语名（`rename_item.py`）记得同步 `terms.json` 并重出卡片。
+
+踩坑：
+- `image_gen` 一次 `request_list` 最多 6 项，8 张要分 6+2 两批。
+- AI 生图里写中文必然错字 → 只出无字插画，字全部 `make_term_card.py` 叠。
+- `term` 模板里 `img` 写相对 `ui/index.html` 的 `../term_assets/...`，不是相对工程根目录。
+

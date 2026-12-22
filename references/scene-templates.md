@@ -1,4 +1,4 @@
-# 场景模板库（V2.4，V2.7 增片尾 cta）
+# 场景模板库（V2.4，V2.7 增片尾 cta，V2.8 增术语图卡 term）
 
 `scripts/new_scene.py` + `assets/scene-templates/*.js`：把「每期手写 15 个场景 JS」变成「填一份 JSON → 生成可渲染场景起点」。
 
@@ -26,7 +26,7 @@ cat bars.json | python3 "$SK/scripts/new_scene.py" --type bars --id s5 --scenes 
 
 **时间约定**：数据 JSON 里所有时间（`at` / `startAt` / `resultAt` / `stepsAt` / `cellAt` …）都是**场景内相对秒**（`u = 成片秒 − t0`）；`t0`、`dur` 由脚本按 `fa/fb` 自动注入，不用自己换算。
 
-## 七类模板与关键字段
+## 八类模板与关键字段
 
 ### chat · 群聊催问 + AI 分析（左右双卡）
 | 字段 | 说明 |
@@ -73,10 +73,27 @@ cat bars.json | python3 "$SK/scripts/new_scene.py" --type bars --id s5 --scenes 
 - 关键约束：2~3 秒内读完 → 资料名 ≤ 1 行（≤ 16 字）、关键词 2 字、`next.text` ≤ 18 字；`--register` 自动登记 `type: "end"`。
 - 示例（001 实际数据）：`assets/example-001/s14_cta_data.json`。
 
+### term · 术语 / 仪器 / 产品 图卡（V2.8，demo 场景，左图右文）
+把 `term_assets/make_term_card.py` 出的 9:16 术语卡（1080×1920）内嵌进「AI 经营工作台」：左 330×587 图卡，右 术语名＋英文＋一句话口径＋≤3 条要点＋底部合规角标。适合口播讲到该术语的 2–4 秒。规范见 `references/term-visual-spec.md`。
+| 字段 | 说明 |
+|---|---|
+| `overline` / `h1` | 场景标题区（h1 ≤ 26 字，建议 1 行；`<span class='t'>` / `'y'` 可上色） |
+| `kicker` | 右侧眉标（默认 `TERM CARD · 术语图卡`） |
+| `term` / `en` | 术语名（48px，≤ 10 字为宜）/ 英文或缩写（可空） |
+| `img` | 术语卡路径，**相对 `ui/index.html`**：`../term_assets/01_xxx.png`（缺图时留白不报错，但 `term_assets.py check` 会拦） |
+| `caption` | 一句话口径（26px，建议 ≤ 44 字，最多 3 行） |
+| `points[]` | 要点 ≤ 3 条：`"字符串"` 或 `{"k":"关键词","text":"说明"}`（每条 ≤ 22 字） |
+| `pointsAt[]` | 可选：每条要点出现时间（场景内相对秒，默认 0.52 起每条 +0.20） |
+| `foot` / `credit` / `source_type` | 合规角标文案（默认「科普示意 · 非临床治疗图 · 不构成医疗建议」）；`source_type` 为 `official_photo|self_photo|authorized_photo` 时自动换成实物口径并显示「图源：credit」 |
+| `steps` / `stepsAt` / `active` | 走 demoShell 的底部分析进程（可省略 = 不显示步骤高亮） |
+
+动画默认：图 0.10s / 眉标 0.18s / 术语 0.24s / 英文 0.30s / 口径 0.40s / 要点 0.52s 起 / 角标 0.78s。示例数据 `python3 new_scene.py --type term --print-example`。
+
 ## 通用
 
 - 所有模板都支持 `overline`、`h1`、`steps`、`stepsAt`（`stepsAt` 缺省时也可给 `active: 数字`）。
 - 生成的是标准 `function scene_<id>(t)`，与手写场景完全等价；可在此基础上继续加动画/改布局。
 - 复杂版式（双表匹配、决策树、循环图等）模板库不覆盖，参考 `assets/example-001/scenes_s*.js` 手改。
-- `cta` 是唯一的 `end` 类型模板（其余 6 类均为 demo 场景，走 demoShell）；片尾场景请直接用 cta 模板生成，不要手抄。
+- `cta` 是唯一的 `end` 类型模板（其余 7 类 chat/bars/table/calendar/kpi/steps/term 均为 demo 场景，走 demoShell）；片尾场景请直接用 cta 模板生成，不要手抄。
+- `term` 场景依赖 `term_assets/*.png`：先 `make_term_card.py --spec term_assets/terms.json` 出图，再 `new_scene.py --type term --id sX --data term_sX.json …`；`--register` 按 demo 登记。
 - 视觉约束不变：`.stage` 内 916×612；底部字幕 1508+ 与右下 PIP（700,1142 292px）不可遮挡；颜色走五色语义（薄荷/琥珀/暖黄/红/蒂芙尼蓝）。

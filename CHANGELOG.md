@@ -2,6 +2,23 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.8 — 2026-12-22（术语 / 仪器 / 产品配图：一术语一张，机制看得见）
+
+### 新增
+- `references/term-visual-spec.md`：术语/仪器/产品配图规范——何时配（concept/material/device/product/brand）、配图三分法（机制示意可 AI 无字插画＋脚本叠字；仪器/产品/品牌只用官方授权图或机构实拍，严禁 AI 冒充；解剖/真人对比不凭空生成）、1080×1920 卡片版式、`terms.json` 清单结构、4 步命令、`term` 场景模板字段、验收门控。
+- `scripts/make_term_card.py`：术语卡生成器（批量 `--spec term_assets/terms.json` / 单张 `--bg --title --sub --out`）：自动裁 9:16、顶部/底部柔光白衬底、标签 pill、`**关键词**` 蒂芙尼绿着色、标题自适应 76→48px、副标题 33→29px 最多 3 行避孤字；按 `source_type` 自动切页脚（机制类「科普示意 · 非临床治疗图 · 不构成医疗建议」；实物类「实物/官方图片 · 仅作科普展示」＋图源）；macOS 思源黑体 / Linux Noto CJK 自动适配。
+- `scripts/term_assets.py`：`scan` 按词库最长匹配扫字幕命中专业术语/仪器/产品（可 `--write-draft` 生成草稿清单）；`check` 交付前校验（无 todo、缺图、尺寸 1080×1920、绝对化/承诺性用语、仪器/产品/品牌不得用 AI 插画/图标冒充、实物图必须在 credit 写明来源）。
+- `assets/term-library/terms.json`：30 条术语/仪器/产品词库（concept 9、material 5、device 7、brand 6、product 3；含 aliases、category、visual、一句话 `caption`、各 category 配图政策 `policy`）。附示例 `example-四大材料.terms.json`（四大材料 8 张）。
+- `assets/scene-templates/term.js` + `scripts/new_scene.py --type term`：模板库第 8 类（demo）——工作台内「左图右文」术语图卡：左 330×587 的 9:16 配图卡，右 术语名/英文/一句话口径/≤3 条要点/底部合规角标（实物图显示图源）；时间全部场景内相对秒。
+- SKILL.md 升 V2.8：新增铁律 18（术语/仪器/产品必配图）、分镜设计法第 9 条、Step 6 与验收门控/资源清单同步；frontmatter description 补「术语/仪器/产品配图」。
+
+### 验证（2026-12-22，vm 环境）
+- 以抖音「晒不黑」《玻尿酸胶原童颜针少女针的区别》口播术语为样：AI 出 8 张无字竖版机制插画 → `make_term_card.py` 出 8 张 1080×1920 术语卡（填充剂 vs 胶原刺激剂 / 玻尿酸交联 / 胶原蛋白 / 童颜针 PLLA / 少女针 PCL＋CMC / 微球 / 玻尿酸酶 / 成纤维细胞）→ `term_assets.py check` 8/8 PASS 0 警告。
+- 负向测试：device（热玛吉）配 `ai_illustration` → FAIL；标题/副标题含「永久」「零风险」→ FAIL；缺图 → FAIL；brand（嗨体）`official_photo` 无 credit → FAIL。
+- `term_assets.py scan` 合成字幕命中 8 个术语（含「玻尿酸酶」先于「玻尿酸」、PLLA/PCL 微球归并「微球」），`--write-draft` 生成 8 项草稿（status=todo，check 会拦）。
+- `term` 场景模板在 Chromium（vm，1080×1920）实渲两帧：配图 naturalWidth=1080 加载正常，图/术语/口径/3 要点/合规角标全部在 stage 内，无 JS 报错、无越界；实物分支（`--source-type official_photo --credit`）页脚正确切换为「实物/官方图片…＋图源」。
+- 已知：`term_assets.py check` 只校验清单与卡片文件，不替代 `qa_visual.py`；`term` 场景仍须随成片过三 QA。
+
 ## V2.7 — 2026-12-22（片尾 CTA 模板 cta：领取动作进画面，2 秒读完）
 
 ### 新增

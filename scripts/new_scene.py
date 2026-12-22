@@ -18,6 +18,9 @@
   - 各类型的数据字段见 `references/scene-templates.md` 或运行 `--example` 看样例。
   - `--type cta` 是片尾 CTA 卡（场景类型 end，非 demo）：默认 2~3 秒，CTA 按钮带呼吸提示；
     `next` 可选（填了才显示下期预告）；`--register` 时自动登记为 type=end。
+  - `--type term`（V2.8）是术语/仪器/产品图卡（demo 场景）：左侧 9:16 配图卡（`term_assets/*.png`，
+    路径相对 ui/index.html 写 `../term_assets/xx.png`）＋右侧术语名/一句话/要点/合规角标；
+    配图先由 `make_term_card.py` 生成，规范见 `references/term-visual-spec.md`。
 """
 import argparse, json, os, re, sys
 from pathlib import Path
@@ -120,6 +123,23 @@ EXAMPLES = {
         "ctaPrefix": "评论区回复", "ctaKeyword": "备货", "ctaNote": "领取本期资料",
         "next": {"label": "下期预告", "text": "002 · 用 AI 重构的下一个经营难题"},
         "author": "李刚 <span style='color:#4E7076;margin:0 10px'>·</span> 漾肤轻医美创始人 <span style='color:#4E7076;margin:0 10px'>·</span> 一个正在用 AI 重做自己机构的创业者"
+    },
+    "term": {
+        "overline": "术语卡 · 四大材料先分清",
+        "h1": "先分清：<span class='t'>填充剂</span> vs <span class='y'>胶原刺激剂</span>",
+        "kicker": "TERM CARD · 术语图卡 01",
+        "term": "填充剂 vs 胶原刺激剂",
+        "en": "FILLER vs COLLAGEN BIOSTIMULATOR",
+        "img": "../term_assets/01_两大底层逻辑_填充剂vs胶原刺激剂.png",
+        "caption": "填充剂：打进去什么就撑什么；刺激剂：先搭脚手架，再让身体自己长出组织",
+        "points": [
+            {"k": "填充剂", "text": "玻尿酸、胶原蛋白：打进去什么就撑什么"},
+            {"k": "刺激剂", "text": "童颜针、少女针：微球先当脚手架"},
+            {"k": "共同点", "text": "看的不是打了多少，而是留下多少组织"}
+        ],
+        "foot": "科普示意 · 非临床治疗图 · 不构成医疗建议",
+        "source_type": "ai_illustration",
+        "steps": ["看术语", "看图解", "记结论"], "stepsAt": [0, 0.6, 1.4]
     }
 }
 

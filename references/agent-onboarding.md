@@ -83,3 +83,6 @@ skill 版本 commit 原样报给我；退出码非 0 就停下把失败项贴给
 - 真·实时只能靠每次开工命令里的 `sync_pull.sh`（拉取 GitHub 最新 commit）；GitHub 上最新即各端下次 sync 时同步。
 - 豆包若**不能执行命令**：无法自动同步。退路：在豆包对话里先让我（WorkBuddy/用户）把最新 `SKILL.md` 文本贴进去；或给豆包下载 zip（仓库页面 → Code → Download ZIP）。不要依赖它记忆里的旧规范。
 - 提醒：sync_pull 只快进不改本地未提交文件（有冲突会退出并提示）；若某端有未推送改动，先 `sync_github.sh` 推送再开工。
+
+## V2.8 补充：术语/仪器/产品配图
+- 口播出现专业术语、仪器、产品时按铁律 18 配图：`python3 $SK/scripts/term_assets.py scan --captions captions.json` → 机制类用 image_gen 出无字插画、仪器/产品/品牌只用官方授权图或机构实拍 → `python3 $SK/scripts/make_term_card.py --spec term_assets/terms.json` → 需要进画面用 `new_scene.py --type term` → `python3 $SK/scripts/term_assets.py check --dir .`。规范见 `references/term-visual-spec.md`。

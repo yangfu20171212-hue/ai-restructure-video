@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "note": "《AI重构医美》术语/仪器/产品配图词库。category: concept 概念/机制｜material 材料/品类｜device 仪器设备｜product 产品/SKU｜brand 品牌。visual 是建议配图来源：ai_illustration=AI 生成无字机制示意（脚本叠字，标「科普示意」）；official_photo / self_photo / authorized_photo=必须真实图片并写清来源。scan 时长词优先匹配（如「玻尿酸酶」「玻尿酸 1ml」先于「玻尿酸」）。",
+  "policy": {
+    "concept": "可用 AI 机制示意（ai_illustration），必须叠「科普示意 · 非临床治疗图 · 不构成医疗建议」；不得画成真实解剖/显微照片。",
+    "material": "可用 AI 机制示意（ai_illustration）表达作用原理；涉及具体品牌产品时改用 brand 规则（官方图/实拍）。",
+    "device": "仪器设备外观必须用厂商官方图、机构实拍或授权图（official_photo / self_photo / authorized_photo），不得 AI 生成外观冒充实物。",
+    "product": "产品/SKU 必须用机构实拍或官方授权图；无授权图时用中性包装示意并在文案标「非特定品牌」。",
+    "brand": "品牌/仪器品牌只用官方授权图或机构实拍并写清图源；不贬低竞品、不做效果对比、不承诺疗效。"
+  },
+  "terms": [
+    {
+      "term": "填充剂",
+      "en": "Dermal Filler",
+      "aliases": [
+        "物理填充剂",
+        "物理填充",
+        "填充剂"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "打进去什么就撑什么：靠材料本身体积做物理占位"
+    },
+    {
+      "term": "胶原刺激剂",
+      "en": "Collagen Biostimulator",
+      "aliases": [
+        "胶原刺激剂",
+        "胶原再生剂",
+        "再生材料",
+        "胶原刺激"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "打进去是临时支架，靠刺激身体长出自己的胶原"
+    },
+    {
+      "term": "交联技术",
+      "en": "Cross-linking",
+      "aliases": [
+        "交联技术",
+        "交联程度",
+        "交联度",
+        "交联"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "把透明质酸分子连成网状，影响硬度、支撑力与降解速度"
+    },
+    {
+      "term": "玻尿酸",
+      "en": "Hyaluronic Acid (HA)",
+      "aliases": [
+        "透明质酸",
+        "玻尿酸钠",
+        "玻尿酸"
+      ],
+      "category": "material",
+      "visual": "ai_illustration",
+      "caption": "常见填充材料：非交联偏补水、交联后成网起支撑"
+    },
+    {
+      "term": "玻尿酸酶",
+      "en": "Hyaluronidase",
+      "aliases": [
+        "玻尿酸溶解酶",
+        "溶解酶",
+        "玻尿酸酶"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "能分解玻尿酸的酶，是玻尿酸填充的「退路」，用不用需医生评估"
+    },
+    {
+      "term": "胶原蛋白",
+      "en": "Collagen",
+      "aliases": [
+        "动物源胶原",
+        "重组人源胶原",
+        "重组胶原蛋白",
+        "胶原蛋白"
+      ],
+      "category": "material",
+      "visual": "ai_illustration",
+      "caption": "乳白色物理填充：本身有颜色、有支撑；维持时间看来源与交联"
+    },
+    {
+      "term": "童颜针",
+      "en": "PLLA Biostimulator",
+      "aliases": [
+        "聚左旋乳酸",
+        "PLLA",
+        "童颜针"
+      ],
+      "category": "material",
+      "visual": "ai_illustration",
+      "caption": "核心是 PLLA 微球：慢启动、后劲长，靠后续新生胶原"
+    },
+    {
+      "term": "少女针",
+      "en": "PCL Biostimulator",
+      "aliases": [
+        "聚己内酯",
+        "PCL",
+        "少女针"
+      ],
+      "category": "material",
+      "visual": "ai_illustration",
+      "caption": "PCL 微球＋CMC 凝胶：先给体积，再让微球持续刺激胶原"
+    },
+    {
+      "term": "羧甲基纤维素凝胶",
+      "en": "CMC Gel",
+      "aliases": [
+        "羧甲基纤维素",
+        "CMC 凝胶",
+        "CMC凝胶",
+        "CMC"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "少女针里的凝胶载体：注射当天提供即刻体积，随后逐步代谢"
+    },
+    {
+      "term": "微球",
+      "en": "Microspheres",
+      "aliases": [
+        "PLLA 微球",
+        "PCL 微球",
+        "PLLA微球",
+        "PCL微球",
+        "微球"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "可降解的微小颗粒：先当临时「脚手架」，最终被代谢干净"
+    },
+    {
+      "term": "成纤维细胞",
+      "en": "Fibroblast",
+      "aliases": [
+        "成纤维细胞",
+        "纤维母细胞"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "负责合成胶原与弹性蛋白的「工人」细胞"
+    },
+    {
+      "term": "胶原新生",
+      "en": "Neocollagenesis",
+      "aliases": [
+        "胶原新生",
+        "新胶原",
+        "长出新胶原",
+        "长胶原"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "在信号刺激下，成纤维细胞合成新的 Ⅰ/Ⅲ 型胶原与弹性蛋白"
+    },
+    {
+      "term": "肉毒素",
+      "en": "Botulinum Toxin",
+      "aliases": [
+        "肉毒素",
+        "肉毒",
+        "除皱针",
+        "瘦脸针"
+      ],
+      "category": "material",
+      "visual": "ai_illustration",
+      "caption": "作用于神经肌肉接头，让过度紧张的肌肉放松；属医疗行为，需医生操作"
+    },
+    {
+      "term": "水光针",
+      "en": "Mesotherapy",
+      "aliases": [
+        "水光注射",
+        "中胚层疗法",
+        "水光针",
+        "水光"
+      ],
+      "category": "concept",
+      "visual": "ai_illustration",
+      "caption": "把营养成分多点注入真皮浅层的给药方式，不是单一产品名"
+    },
+    {
+      "term": "射频紧肤",
+      "en": "Radiofrequency (RF)",
+      "aliases": [
+        "射频紧肤",
+        "单极射频",
+        "射频仪",
+        "射频"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "用射频能量加热真皮与皮下组织；设备与参数由医生评估"
+    },
+    {
+      "term": "热玛吉",
+      "en": "Thermage",
+      "aliases": [
+        "热玛吉",
+        "Thermage"
+      ],
+      "category": "brand",
+      "visual": "official_photo",
+      "caption": "单极射频类设备品牌；外观与正品核验用官方图，不得 AI 生成"
+    },
+    {
+      "term": "超声炮",
+      "en": "Focused Ultrasound",
+      "aliases": [
+        "超声炮",
+        "超声刀",
+        "聚焦超声"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "聚焦超声类设备：把能量聚焦到不同层次；具体方案由医生评估"
+    },
+    {
+      "term": "皮秒激光",
+      "en": "Picosecond Laser",
+      "aliases": [
+        "皮秒激光",
+        "超皮秒",
+        "皮秒"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "脉宽在皮秒级的激光设备，主要用于色素类问题"
+    },
+    {
+      "term": "光子嫩肤",
+      "en": "IPL",
+      "aliases": [
+        "光子嫩肤",
+        "强脉冲光",
+        "IPL"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "强脉冲光类设备；外观用官方图，不夸大效果"
+    },
+    {
+      "term": "黄金微针",
+      "en": "RF Microneedling",
+      "aliases": [
+        "黄金微针",
+        "射频微针"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "微针＋射频结合的设备；属医疗操作，需医生评估"
+    },
+    {
+      "term": "点阵激光",
+      "en": "Fractional Laser",
+      "aliases": [
+        "点阵激光",
+        "二氧化碳点阵"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "以点阵方式输出激光的设备，用于痘坑、瘢痕等问题"
+    },
+    {
+      "term": "水光仪",
+      "en": "Mesotherapy Injector",
+      "aliases": [
+        "负压水光仪",
+        "水光仪",
+        "水光机"
+      ],
+      "category": "device",
+      "visual": "official_photo",
+      "caption": "做中胚层注射的仪器设备；外观用官方图或机构实拍"
+    },
+    {
+      "term": "Fotona 4D",
+      "en": "Fotona 4D",
+      "aliases": [
+        "Fotona 4D",
+        "Fotona4D",
+        "Fotona",
+        "欧洲之星"
+      ],
+      "category": "brand",
+      "visual": "official_photo",
+      "caption": "激光类设备品牌；官方图或机构实拍，标清图源"
+    },
+    {
+      "term": "皮肤检测仪",
+      "en": "Skin Analyzer",
+      "aliases": [
+        "VISIA",
+        "皮肤检测仪",
+        "皮肤分析仪",
+        "皮肤检测"
+      ],
+      "category": "brand",
+      "visual": "official_photo",
+      "caption": "用成像方式记录皮肤状态的设备；图片仅作科普展示"
+    },
+    {
+      "term": "玻尿酸 1ml",
+      "en": "HA Filler 1ml",
+      "aliases": [
+        "玻尿酸 1ml",
+        "玻尿酸1ml"
+      ],
+      "category": "product",
+      "visual": "self_photo",
+      "caption": "机构常用品项 SKU；实拍或官方授权图，不露未授权品牌"
+    },
+    {
+      "term": "嗨体",
+      "en": "",
+      "aliases": [
+        "嗨体 1.5",
+        "嗨体1.5",
+        "嗨体熊猫针",
+        "嗨体"
+      ],
+      "category": "brand",
+      "visual": "official_photo",
+      "caption": "复配溶液类产品品牌；只用官方授权图或机构实拍并标图源"
+    },
+    {
+      "term": "濡白天使",
+      "en": "",
+      "aliases": [
+        "濡白天使",
+        "濡白"
+      ],
+      "category": "brand",
+      "visual": "official_photo",
+      "caption": "再生类产品品牌；只用官方授权图或机构实拍"
+    },
+    {
+      "term": "伊妍仕",
+      "en": "Ellansé",
+      "aliases": [
+        "伊妍仕",
+        "Ellansé",
+        "Ellanse"
+      ],
+      "category": "brand",
+      "visual": "official_photo",
+      "caption": "PCL 类产品品牌；只用官方授权图或机构实拍"
+    },
+    {
+      "term": "术后修护套盒",
+      "en": "Post-care Kit",
+      "aliases": [
+        "术后修护套盒",
+        "修护套盒",
+        "修复套盒",
+        "术后修护"
+      ],
+      "category": "product",
+      "visual": "self_photo",
+      "caption": "机构术后的修护产品组合；用机构实拍，不宣称疗效"
+    },
+    {
+      "term": "医用冷敷贴",
+      "en": "Medical Cold Compress Patch",
+      "aliases": [
+        "医用冷敷贴",
+        "冷敷贴",
+        "医用面膜",
+        "医美面膜"
+      ],
+      "category": "product",
+      "visual": "self_photo",
+      "caption": "按医疗器械管理的敷料类产品；用实拍图，不宣称疗效"
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 ---
 name: ai-restructure-video
-description: 《AI重构医美》栏目的端到端成片流水线。当李刚提供口播原片（本地视频路径/附件，如 .mov/.mp4），或说「做一期AI重构医美」「把这条口播做成成片」「出成片」「剪成完整成片」「口播视频给你」「给我完整成片」「重新合成/出最终版」时使用：从原片自动完成转写、去口误与停顿、调色、真人全屏+AI经营工作台演示+人脸跟踪圆形画中画、烧录字幕、原创音效铺底、自动建议剪辑点、分镜草稿、逐字点亮字幕、场景缓出转场、浅色产品摄影封面并写入成片第1帧、视频号标题/描述/热门标签发布包、按主题自动起草的「本期带走」资料卡、机器 QA + 观感 QA + 数据一致性三向校验，收尾用 run_all.py 一条命令自动完成合成封装/三 QA/归档/推送，与 01–07 全套交付。
+description: 《AI重构医美》栏目的端到端成片流水线。当李刚提供口播原片（本地视频路径/附件，如 .mov/.mp4），或说「做一期AI重构医美」「把这条口播做成成片」「出成片」「剪成完整成片」「口播视频给你」「给我完整成片」「重新合成/出最终版」时使用：从原片自动完成转写、去口误与停顿、调色、真人全屏+AI经营工作台演示+人脸跟踪圆形画中画、烧录字幕、原创音效铺底、自动建议剪辑点、分镜草稿、逐字点亮字幕、场景缓出转场、浅色产品摄影封面并写入成片第1帧、视频号标题/描述/热门标签发布包、按主题自动起草的「本期带走」资料卡、专业术语/仪器/产品配图（一术语一张：AI 机制示意卡＋工作台内嵌术语图卡；实物图只用真实授权来源）＋清单校验、机器 QA + 观感 QA + 数据一致性三向校验，收尾用 run_all.py 一条命令自动完成合成封装/三 QA/归档/推送，与 01–07 全套交付。
 agent_created: true
 ---
 
 # AI重构医美 · 口播原片 → 完整成片
 
-> 版本 **V2.7**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。V2.4：开场 5 秒钩子前置（铁律 13）＋场景模板库 new_scene.py（铁律 14）。V2.5：观感 QA 自动化 `qa_visual.py`（铁律 15）＋口播↔字幕↔画面三向数据一致性 `check_data_consistency.py`（铁律 16）。**V2.6：一键收尾 `run_all.py`（铁律 17）—— 一条命令自动完成「拉最新 skill → 重渲 → 合成（自动清尾帧缓存＋自动补下游转场）→ 封装封面首帧 → 三 QA → 推送 GitHub → 归档 01/06/07」；`render_scene.py` 自动合并 `scenes.js`；人不再需要记任何分步命令。** V2.6.1：`run_all.py` 修复「QA 验收汇总先写盘、再复制到交付 07」的时序（原顺序首次运行缺 `QA_验收汇总.json`）。 **V2.7：片尾 CTA 模板 `cta`（模板库第 7 类，片尾 end 场景：品牌收束＋本期资料卡＋「评论区回复『关键词』」呼吸按钮＋可选下期预告；`new_scene.py --type cta --register` 自动登记 type=end）；001 片尾 s14 改由模板生成（final_v10）。**
+> 版本 **V2.8**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。V2.3.1 为其他软件/其他机器调用兼容修复（模板字体路径自动适配、术语校验空目录保护）。V2.3.2 固化「开工先 pull、改完必 push」双向同步（`sync_pull.sh` / `sync_github.sh`）。V2.3.3 增加 `references/agent-onboarding.md`（豆包/云电脑/第三方客户端接入提示词与三端限制）。V2.4：开场 5 秒钩子前置（铁律 13）＋场景模板库 new_scene.py（铁律 14）。V2.5：观感 QA 自动化 `qa_visual.py`（铁律 15）＋口播↔字幕↔画面三向数据一致性 `check_data_consistency.py`（铁律 16）。**V2.6：一键收尾 `run_all.py`（铁律 17）—— 一条命令自动完成「拉最新 skill → 重渲 → 合成（自动清尾帧缓存＋自动补下游转场）→ 封装封面首帧 → 三 QA → 推送 GitHub → 归档 01/06/07」；`render_scene.py` 自动合并 `scenes.js`；人不再需要记任何分步命令。** V2.6.1：`run_all.py` 修复「QA 验收汇总先写盘、再复制到交付 07」的时序（原顺序首次运行缺 `QA_验收汇总.json`）。 **V2.7：片尾 CTA 模板 `cta`（模板库第 7 类，片尾 end 场景：品牌收束＋本期资料卡＋「评论区回复『关键词』」呼吸按钮＋可选下期预告；`new_scene.py --type cta --register` 自动登记 type=end）；001 片尾 s14 改由模板生成（final_v10）。** **V2.8：专业术语 / 仪器 / 产品配图（铁律 18）—— 口播出现专业术语、仪器设备、产品品项时「一术语一张」配图：`term_assets.py scan` 扫字幕命中词库 → AI 出无字底图（仪器/产品只用官方授权图或机构实拍）→ `make_term_card.py` 脚本叠字出 1080×1920 术语卡（规范 `references/term-visual-spec.md`）→ `new_scene.py --type term`（模板库第 8 类）把图卡内嵌进工作台「左图右文」；`term_assets.py check` 交付前校验缺图/尺寸/实物类不得 AI 冒充/合规用语。**
 
 ## 目标
 输入一条口播原片（李刚出镜），直接产出可发布的成套交付：成片（封面已写入第 1 帧）、封面 PNG、SRT、资料卡、视频号发布包、交付说明、模板副本。用户只提供视频时，自动完成其余一切；信息缺失时用最合理默认值推进并在交付说明里注明，不要停下来反复追问。**资料卡内容未给时，按本期主题自动起草一版（提示词＋测算表＋使用提醒），这是默认行为，不是例外。**
@@ -47,6 +47,12 @@ agent_created: true
     - 退出码 0 才算完成；`qa/qa_summary.json` 是本次构建的唯一汇总凭据（含 MD5/字节/帧数/响度/skill 版本 commit/三 QA 结果）。
     - **禁止**在 `run_all.py` 已覆盖的环节（合成→封装→三 QA→归档）再手敲散命令；禁止在 QA 未过的情况下手工拷贝成片到交付目录。局部手工命令仅在调试单场景时使用，正式成片必须回到 `run_all.py`。
     - `--push` 仅在该轮任务明确要更新 GitHub 时使用（推送前默认先过三 QA）。skill 层面的改动确认后仍需推（铁律 11），推送由 `run_all.py --push` 或 `sync_github.sh` 二者其一执行，不要重复推送。
+18. **专业术语 / 仪器 / 产品必配图（V2.8，让机制看得见）**：口播/字幕里出现**专业术语、仪器设备、产品品项**时，在分镜设计阶段一并做「一术语一张」配图，SOP 见 `references/term-visual-spec.md`：
+    - **扫词**：`python3 $SK/scripts/term_assets.py scan --captions captions.json [--write-draft term_assets/terms.json]`（词库 `assets/term-library/terms.json`，没命中但确属专业词的往词库补条目）。
+    - **分级配图（红线）**：`concept` / `material`（机制/材料）→ `image_gen` 出**无字**竖版示意插画 + `make_term_card.py` 脚本叠中文；`device` / `product` / `brand`（仪器/产品/品牌）→ **只能用厂商官方图、机构实拍或授权图**（`official_photo|self_photo|authorized_photo`，`credit` 写清来源），**严禁 AI 生成外观冒充**；拿不到授权图就不配这张，或改成 `concept` 标「非特定品牌示意」。解剖断面、真人前后对比不凭空生成。
+    - **出卡**：`python3 $SK/scripts/make_term_card.py --spec term_assets/terms.json` → `term_assets/NN_术语.png`（1080×1920：顶部标签＋`**关键词**` 着色的主标题＋一句话口径＋底部合规声明「科普示意 · 非临床治疗图 · 不构成医疗建议」，实物图自动改「实物/官方图片 · 仅作科普展示」＋图源）。AI 图里**不写汉字**，文字一律脚本渲染；不得出现「永久/根治/最安全/零风险/100%/无副作用」等绝对化或承诺性用语。
+    - **进成片**：讲到该术语的 2–4 秒用 `new_scene.py --type term` 模板生成 demo 场景（工作台内左 9:16 图卡＋右术语名/英文/一句话/≤3 条要点/合规角标，`img` 写相对 `ui/index.html` 的路径如 `../term_assets/01_xxx.png`）；同批卡片也可作图文素材、资料卡、置顶评论配图。
+    - **不改变事实**：配图只是把口播里的机制画出来，不新增口播没有的结论/数字/疗效暗示；交付回复附「术语 → 配图」对应表并标明哪些是 AI 示意、哪些需补实拍。
 
 ## 输入判定
 - 给了视频路径 → 直接开工。可选附加：主题词、期数 NNN、资料关键词（评论区回复什么）、资料内容。**资料内容未给 → 自动按主题起草（默认）；关键词未给 → 取口播里反复出现的那 2 个字。**
@@ -67,7 +73,7 @@ agent_created: true
 | 3 | 人声：按 EDL 切 48k 原声（12ms 淡入出）→ EQ/压缩 → 两遍 loudnorm | voice_master.wav | 142s 左右，-15.5 LUFS |
 | 4 | 母版：全片调色 → base_graded.mp4；按 EDL 帧号裁拼 → base_cut.mp4 | base_cut.mp4 | 帧数 = round(total×30) |
 | 5 | 人脸跟踪：`swift scripts/track.swift` → face_track.json；`pip_extract.py --track` | pip_track.json | 缺失样本 ≤ 5% |
-| 6 | 设计：`plan_scenes.py` 起草分镜 → 改定 scene_frames.json；写 captions（源时间→成片时间，无 ct）→ `cap_timing.py --captions --words audio_words.json --edl edl.json` 补逐字时间 ct[]；各场景 `ui/scenes_s*.js`（demo 场景优先 `new_scene.py --type …` 模板生成；片尾 end 场景用 `--type cta`）；`build_data.py --captions captions.json --scenes --module "模块|对象" --ai "助手"` 生成 ui/data.js；cat 各 scenes 拼 scenes.js | scene_frames.json、captions.json(带ct)、ui/data.js、scenes.js | build_data 无 ERROR/重叠；`preview.py` 看关键帧（字幕逐字点亮、无溢出/遮挡） |
+| 6 | 设计：`plan_scenes.py` 起草分镜 → 改定 scene_frames.json；写 captions（源时间→成片时间，无 ct）→ `cap_timing.py --captions --words audio_words.json --edl edl.json` 补逐字时间 ct[]；**术语配图（V2.8）**：`term_assets.py scan --captions captions.json` 扫出专业术语/仪器/产品 → 按 `references/term-visual-spec.md` 出无字底图 + `make_term_card.py` 出术语卡（仪器/产品只用官方授权图或实拍）→ 需要进画面的用 `new_scene.py --type term`；各场景 `ui/scenes_s*.js`（demo 场景优先 `new_scene.py --type …` 模板生成；片尾 end 场景用 `--type cta`）；`build_data.py --captions captions.json --scenes --module "模块|对象" --ai "助手"` 生成 ui/data.js；cat 各 scenes 拼 scenes.js | scene_frames.json、captions.json(带ct)、term_assets/（terms.json＋术语卡 PNG）、ui/data.js、scenes.js | build_data 无 ERROR/重叠；`term_assets.py check --dir .` PASS；`preview.py` 看关键帧（字幕逐字点亮、无溢出/遮挡、术语卡图能加载） |
 | 7 | 渲染：`render_scene.py` 逐场景（全量或仅改动场景；**自动重建 `ui/scenes.js`**，不用再手工 cat 合并）→ `compose.py`（自动做类型变化边界的缓出转场、**自动清本轮旧尾帧缓存**、**自动补下一场转场场景**；`--no-trans` 可关）→ concat → video_track.mp4（或直接 `run_all.py` 一条命令做到 Step 10） | gfx/ seg/ | 帧数一致、帧时间戳均匀、转场边界抽帧无残留（且叠影中不得出现旧品项/旧文字） |
 | 8 | 声音：写 `events.json`（音效事件表＋bed 参数）→ `make_audio.py --events events.json --voice voice_master.wav --out final_audio.wav` 出 sfx/bed/混音/两遍 loudnorm | events.json、sfx.wav、bed.wav、final_audio.wav | 成片响度 −15.4±0.6 LUFS，TP ≤ −1.0；sfx 峰值 ≤ 0.3 |
 | 9 | 封面：ImageGen 出空镜 → `make_cover.py`；`make_srt.py` 出 SRT；按主题起草 `kit.json` → `make_kit.py` 出资料卡 | 02/03/04 | 封面文字位置误差 ≤ 6px；资料卡无溢出（`fs` 未触底 0.72） |
@@ -84,6 +90,7 @@ agent_created: true
 6. 色彩语义固定：正常=薄荷绿、风险/缺货=琥珀橙、结论=暖黄、品牌强调=蒂芙尼蓝、负面=红。
 7. 音效只卡业务动作（消息/点击/分析/数字/异常/确认/whoosh），关键反转或犹豫处留白；事件表写 `events.json`（`["msg",4.55]` / `["tick",8.68,{"f":880}]`），由 `make_audio.py` 合成。
 8. **医美语境**：群聊/记录/台账里的角色写「店长 / 咨询师 / 皮肤管理师 / 前台」，品项写具体 SKU（如玻尿酸 1ml、术后修护套盒），表格与图表标题带品项；不出现真实客户名、医院名、疗效承诺。工作台顶栏的「模块 · 对象」全片一致（如 `库存管理|玻尿酸 1ml`）。
+9. **术语/仪器/产品配图（V2.8，铁律 18）**：讲到「交联、PLLA 微球、成纤维细胞、玻尿酸酶、热玛吉、水光仪、嗨体」这类专业术语/仪器/产品时，别只放文字——给每个术语配一张图并尽量放进对应画面：机制类用 AI 无字示意插画 + `make_term_card.py` 叠字成 1080×1920 术语卡；仪器/产品/品牌只用官方授权图或机构实拍（不 AI 冒充实物）。进成片用 `new_scene.py --type term`（工作台内左图右文，约 2–4 秒），同批图卡也留作图文/资料卡素材。每期 `term_assets/terms.json` 留档，`term_assets.py check` PASS 才算完成。范例见 `references/term-visual-spec.md` 与 `assets/term-library/`。
 
 ## 资料卡起草法（04，未给内容时自动出）
 1. 主题 → 三张表 → 算三个指标：从口播里挑出「要哪几张表、算什么」，提示词按「角色＋上传表清单＋3–4 步＋输出顺序＋可追溯」写，≤300 字。
@@ -116,6 +123,7 @@ agent_created: true
 - 转场：类型变化边界首 5 帧有淡出叠影、第 6 帧起干净；demo→demo 无叠影。
 - 07 目录齐全；05 视频号包六项齐全；06 与实际一致（文件名、时长、大小）。
 - 术语一致性：`rename_item.py --verify` 零残留（旧品项名全片不得再出现）。
+- 术语配图（V2.8）：`python3 $SK/scripts/term_assets.py check --dir .` PASS（无 todo/缺图、1080×1920、无绝对化用语、仪器/产品/品牌未被 AI 图冒充、实物图有 credit）；`term` 场景抽帧确认配图加载正常、文字不越界；交付回复附「术语 → 配图」表。
 - skill 版本：开工前 `sync_pull.sh` 绿灯（已是最新或已快进）；06 记录 `skill V<版本> @ <短 commit>`；本次若改了 skill，已 `sync_github.sh` 推送且 `git status` clean。
 
 ## 结束动作
@@ -124,7 +132,7 @@ agent_created: true
 3. 写入 `.workbuddy/memory/YYYY-MM-DD.md`（当天日志：本期期数、主题、时长/帧数、EDL 摘要、交付路径）与 `MEMORY.md`（如产生新规则/新期数状态）。
 
 ## 资源
-- `scripts/`：run_all.py（V2.6 一键收尾：拉最新→渲染→合成→三 QA→推送→交付归档）、check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py（V2.6 自动重建 scenes.js）、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（V2.6 含转场＋自动清尾帧缓存/自动补下游转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、new_scene.py（V2.4 场景模板生成器，V2.7 起含 cta 片尾模板：--list/--example/--register）、qa_visual.py（V2.5 观感 QA：排版/字号/黑帧/静帧/手机联系表）、check_data_consistency.py（V2.5 三向数字一致性校验）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
+- `scripts/`：run_all.py（V2.6 一键收尾：拉最新→渲染→合成→三 QA→推送→交付归档）、check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py（V2.6 自动重建 scenes.js）、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（V2.6 含转场＋自动清尾帧缓存/自动补下游转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、make_term_card.py（V2.8 术语/仪器/产品配图卡：无字底图＋脚本叠字 → 1080×1920 PNG，批量/单张）、term_assets.py（V2.8 术语配图清单：`scan` 扫字幕命中词库＋`check` 校验配图与合规）、new_scene.py（V2.4 场景模板生成器，V2.7 起含 cta 片尾模板，V2.8 起含 term 术语图卡模板：--list/--example/--register）、qa_visual.py（V2.5 观感 QA：排版/字号/黑帧/静帧/手机联系表）、check_data_consistency.py（V2.5 三向数字一致性校验）、sync_pull.sh（开工前拉最新 skill）、sync_github.sh（改后推送，自动 rebase 远端新提交）
 - `assets/ui/`：style.css、common.js、app.js、index.html（工作台 UI 基座）；`assets/ring.png`（PIP 外环）
-- `assets/scene-templates/`：V2.4 场景模板库（chat/bars/table/calendar/kpi/steps，V2.7 增 cta 片尾模板，字段见 `references/scene-templates.md`）；`assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜、`consistency_allow_001.json`（画面专有数字白名单样本）
-- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`references/agent-onboarding.md`（豆包/第三方 AI 客户端接入与更新提示词）、`references/scene-templates.md`（场景模板库字段说明）、`README.md`、`CHANGELOG.md`
+- `assets/scene-templates/`：V2.4 场景模板库（chat/bars/table/calendar/kpi/steps，V2.7 增 cta 片尾模板，V2.8 增 term 术语图卡模板，字段见 `references/scene-templates.md`）；`assets/term-library/`：V2.8 术语/仪器/产品配图词库 `terms.json`（30 条，含 aliases/category/visual/一句话口径）＋四大材料示例清单 `example-四大材料.terms.json`；`assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜、`consistency_allow_001.json`（画面专有数字白名单样本）
+- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/term-visual-spec.md`（V2.8 术语/仪器/产品配图规范：何时配/三分法/版式/terms.json/命令/验收）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`references/agent-onboarding.md`（豆包/第三方 AI 客户端接入与更新提示词）、`references/scene-templates.md`（场景模板库字段说明）、`README.md`、`CHANGELOG.md`

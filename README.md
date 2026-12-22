@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.7**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.8**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -18,6 +18,7 @@
 | 发布 | 视频号发布包：标题 3 选 1（≤20 字）、描述 120–220 字、6–8 个标签（固定 `#AI重构医美`）、置顶评论、发布设置 |
 | 资料卡 | 李刚没给资料内容时**按主题自动起草**（提示词 + 测算字段表 + 提醒 + 领取关键词），出 04 PNG |
 | 片尾 CTA | `new_scene.py --type cta` 生成 2~3 秒片尾卡：品牌收束＋本期资料卡＋「评论区回复『关键词』」呼吸按钮（可选下期预告），关键词与 04 资料卡 / 05 置顶评论同源 |
+| 术语配图（V2.8） | 口播出现**专业术语 / 仪器 / 产品**时「一术语一张」：`term_assets.py scan` 扫字幕命中 30 条词库 → AI 出无字机制示意插画（仪器/产品/品牌只用官方授权图或机构实拍，绝不 AI 冒充）→ `make_term_card.py` 脚本叠字出 1080×1920 术语卡（蒂芙尼蓝、关键词着色、合规声明）→ `new_scene.py --type term` 工作台内「左图右文」术语图卡场景；`term_assets.py check` 交付前校验缺图/尺寸/实物合规 |
 | 验收 | `qa_check.py` 13 项机器验收（规格/帧数/解码/faststart/响度/首帧=封面等）+ `qa_visual.py` 观感验收（越界/裁切/重叠/最小字号/黑帧/静帧/390px 手机联系表）+ `check_data_consistency.py` 口播↔字幕↔画面三向数字一致性 + 术语一致性校验 |
 | 一键收尾 | `run_all.py`（V2.6）：一条命令自动完成「拉最新 skill → 重建 scenes.js → 重渲 → 合成（自动清尾帧缓存/补下游转场）→ concat+mux+封面首帧 → 三 QA → 推送 GitHub → 归档 01/06/07」；任一 QA FAIL 即停不交付 |
 
@@ -33,14 +34,17 @@ ai-restructure-video/
 │   ├── compose.py  audio_kit.py  make_audio.py  make_srt.py  qa_sheet.py  qa_check.py
 │   ├── make_cover.py  cover_template.html  make_kit.py  kit_template.html  embed_cover.py
 │   ├── rename_item.py           # 品项/术语替换 + 残留校验 + 重渲范围
-│   ├── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps/cta）
+│   ├── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps/cta/term）
+│   ├── make_term_card.py        # V2.8 术语/仪器/产品配图卡：无字底图＋脚本叠字 → 1080×1920 PNG
+│   ├── term_assets.py           # V2.8 术语配图清单：scan 扫字幕命中词库 / check 校验配图与合规
 │   ├── qa_visual.py             # V2.5 观感 QA：排版/字号/重叠/黑帧/静帧/手机联系表
 │   ├── check_data_consistency.py# V2.5 口播↔字幕↔画面三向数字一致性
 │   ├── run_all.py               # V2.6 一键收尾：同步→重渲→合成→三 QA→推送→归档（只需记这一条）
 │   ├── sync_pull.sh             # 开工前拉最新 skill
 │   └── sync_github.sh           # 变更后推送到本仓库
 ├── assets/
-│   ├── scene-templates/         # V2.4 场景模板库（7 类，含片尾 cta）＋字段说明 references/scene-templates.md
+│   ├── scene-templates/         # V2.4 场景模板库（8 类：chat/bars/table/calendar/kpi/steps/cta/term）＋字段说明 references/scene-templates.md
+│   ├── term-library/            # V2.8 术语/仪器/产品词库 terms.json（30 条）＋示例清单
 │   ├── ui/                      # 工作台 UI 基座（style.css / common.js / app.js / index.html）
 │   ├── ring.png                 # PIP 外环
 │   └── example-001/             # 001 期完整基线（玻尿酸版）：15 场景 JS、data.js、captions、events、kit、05/06
@@ -50,6 +54,7 @@ ai-restructure-video/
     ├── cover-and-publish-spec.md# 封面版式 + 视频号发布包 + 标签池
     ├── kit-card-spec.md         # 资料卡三段结构 + 自动起草规则
     ├── term-replacement.md      # 品项/术语替换 SOP
+    ├── term-visual-spec.md      # V2.8 术语/仪器/产品配图规范（何时配/三分法/版式/terms.json/验收）
     └── episode-001-baseline.md  # 001 实战基线（参数、EDL、分镜帧表）
 ```
 
@@ -77,13 +82,14 @@ python3 ~/.workbuddy/skills/ai-restructure-video/scripts/check_env.py
 - **脚本级调用**：`scripts/*.py` 均为独立 CLI，按 `references/pipeline-details.md` 的命令顺序串起来即可（无 WorkBuddy 依赖，只需 Python3 + ffmpeg + Chrome + Swift）。
 - **基线复用**：新一期从 `assets/example-001/` 复制场景 JS 改业务内容；`assets/ui/` 为各期共用外壳。
 - **改词不改剪**：`scripts/rename_item.py` 统一替换片中品项/术语，并给出需重渲场景。
+- **术语配图**：`python3 scripts/term_assets.py scan --captions captions.json` → 出图 → `python3 scripts/make_term_card.py --spec term_assets/terms.json` → `python3 scripts/new_scene.py --type term …` → `python3 scripts/term_assets.py check --dir .`；规范见 `references/term-visual-spec.md`。
 - **字体路径自动适配**：`cover_template.html` / `kit_template.html` 里的思源黑体引用在运行时由 `make_cover.py` / `make_kit.py` 自动替换为本机字体目录（`~/Library/Fonts` → `/Library/Fonts` → `assets/fonts`），换机器不用改模板。
 - **校验防呆**：`rename_item.py --verify` 在 `--dir` 扫不到工程文件（空目录/误指 skill 目录）时输出 WARN 并以 exit 2 退出，不会假 PASS。
 
 ## 固定标准（每次改动必须遵守）
 
-1. `SKILL.md` 铁律 1–17 全程不可违反（不改人物/数据模拟/封面版式/发布包/合规/工作台顶栏/逐字字幕+转场/资料卡自动起草/present_files/品项替换标准化/GitHub 双向同步/开场钩子/模板库/观感 QA/三向数据一致性/收尾全自动 `run_all.py`）。
-2. 验收门控全过才交付：一条命令 `run_all.py` 退出码 0（`qa_check.py` 13 项 PASS + `qa_visual.py` 9 项 PASS + `check_data_consistency.py` 3 项 PASS 并自动归档）+ 抽帧复核 + `rename_item.py --verify` 零残留。
+1. `SKILL.md` 铁律 1–18 全程不可违反（不改人物/数据模拟/封面版式/发布包/合规/工作台顶栏/逐字字幕+转场/资料卡自动起草/present_files/品项替换标准化/GitHub 双向同步/开场钩子/模板库/观感 QA/三向数据一致性/收尾全自动 `run_all.py`/术语·仪器·产品必配图）。
+2. 验收门控全过才交付：一条命令 `run_all.py` 退出码 0（`qa_check.py` 13 项 PASS + `qa_visual.py` 9 项 PASS + `check_data_consistency.py` 3 项 PASS 并自动归档）+ 抽帧复核 + `rename_item.py --verify` 零残留 + `term_assets.py check` PASS。
 3. **双向同步**：每次开工先 `bash scripts/sync_pull.sh` 拉最新；任何确认后的本地改动立即 `bash scripts/sync_github.sh "说明"` 推回本仓库（其他软件/其他机器同规则）；推送前 `git status --short` 只应含本次改动。
 4. 版本号、`CHANGELOG.md`、`assets/example-001/` 基线三者同步更新。
 

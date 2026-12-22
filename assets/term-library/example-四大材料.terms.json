@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "01",
+      "term": "填充剂 vs 胶原刺激剂",
+      "en": "Filler vs Collagen Biostimulator",
+      "category": "concept",
+      "source_type": "ai_illustration",
+      "title": "**填充剂** vs **胶原刺激剂**",
+      "sub": "填充剂：打进去什么就撑什么｜刺激剂：先搭脚手架，让身体自己长出组织",
+      "bg": "../raw/01.png",
+      "img": "01_两大底层逻辑_填充剂vs胶原刺激剂.png",
+      "scenes": []
+    },
+    {
+      "id": "02",
+      "term": "玻尿酸 · 交联技术",
+      "en": "Hyaluronic Acid · Cross-linking",
+      "category": "material",
+      "source_type": "ai_illustration",
+      "title": "**玻尿酸**：交联成网，物理占位",
+      "sub": "非交联偏补水、维持时间短；交联成网状 → 硬度、支撑力、降解速度都会变",
+      "bg": "../raw/02.png",
+      "img": "02_玻尿酸_交联技术.png",
+      "scenes": []
+    },
+    {
+      "id": "03",
+      "term": "胶原蛋白",
+      "en": "Collagen",
+      "category": "material",
+      "source_type": "ai_illustration",
+      "title": "**胶原蛋白**：乳白色物理填充",
+      "sub": "材料本身有颜色、有支撑；动物源维持约 6–12 个月，重组人源代谢更快",
+      "bg": "../raw/03.png",
+      "img": "03_胶原蛋白_乳白物理填充.png",
+      "scenes": []
+    },
+    {
+      "id": "04",
+      "term": "童颜针 · 聚左旋乳酸 PLLA",
+      "en": "PLLA Biostimulator",
+      "category": "material",
+      "source_type": "ai_illustration",
+      "title": "**童颜针**：PLLA 微球，慢启动",
+      "sub": "聚左旋乳酸微球当脚手架 → 招募成纤维细胞 → 慢慢长出新胶原",
+      "bg": "../raw/04.png",
+      "img": "04_童颜针_PLLA聚左旋乳酸微球.png",
+      "scenes": []
+    },
+    {
+      "id": "05",
+      "term": "少女针 · PCL 微球＋CMC 凝胶",
+      "en": "PCL Biostimulator + CMC Gel",
+      "category": "material",
+      "source_type": "ai_illustration",
+      "title": "**少女针**：先给体积，再换胶原",
+      "sub": "CMC 凝胶即刻填充 → PCL 微球持续刺激胶原（常见约 3 成微球＋7 成凝胶）",
+      "bg": "../raw/05.png",
+      "img": "05_少女针_PCL微球+CMC凝胶.png",
+      "scenes": []
+    },
+    {
+      "id": "06",
+      "term": "微球 · 临时脚手架",
+      "en": "Microspheres",
+      "category": "concept",
+      "source_type": "ai_illustration",
+      "title": "**微球**：临时的“脚手架”",
+      "sub": "微球会被代谢干净，但它诱发长出的组织网络会留下来",
+      "bg": "../raw/06.png",
+      "img": "06_微球脚手架.png",
+      "scenes": []
+    },
+    {
+      "id": "07",
+      "term": "玻尿酸酶",
+      "en": "Hyaluronidase",
+      "category": "concept",
+      "source_type": "ai_illustration",
+      "title": "**玻尿酸酶**：可降解的退路",
+      "sub": "玻尿酸可被玻尿酸酶分解；是否使用、何时使用需医生评估",
+      "bg": "../raw/07.png",
+      "img": "07_玻尿酸酶_可降解的退路.png",
+      "scenes": []
+    },
+    {
+      "id": "08",
+      "term": "成纤维细胞",
+      "en": "Fibroblast",
+      "category": "concept",
+      "source_type": "ai_illustration",
+      "title": "**成纤维细胞**：长胶原的“工人”",
+      "sub": "被招募后合成 Ⅰ/Ⅲ 型胶原与弹性蛋白，长出新细胞外基质",
+      "bg": "../raw/08.png",
+      "img": "08_成纤维细胞.png",
+      "scenes": []
+    }
+  ]
+}
