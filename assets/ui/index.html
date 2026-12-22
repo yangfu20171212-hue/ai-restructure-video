@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body><div id="root"></div>
+<script src="data.js"></script><script src="common.js"></script><script src="scenes.js"></script><script src="app.js"></script>
+<script>
+window.renderFrame=function(t){
+  // fallback empty scenes not yet defined
+  const ids=['s3','s4','s6','s7','s9','s10','s11','s12'];
+  try{ return renderAt(t); }catch(e){ return 'ERR '+e.message; }
+};
+</script></body></html>

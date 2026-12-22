@@ -1,0 +1,38 @@
+# CHANGELOG
+
+本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
+
+## V2.3 — 2026-12-22（001 期品项改名 + 标准化 + GitHub 托管）
+
+### 基线变更
+- 001 期品项：`水光针头 9pin` → **`玻尿酸 1ml`**（画面文字层；口播原声未说品项名，音轨零改动）。
+  - 顶栏 `EP_MODULE='库存管理|玻尿酸 1ml'`；`EP_AI='库存分析助手'`（9 个 demo 场景全量重渲）
+  - 群聊：「姐，玻尿酸只剩 6 盒了」「周六还有 18 支玻尿酸」；导入 pill「模拟数据 · 玻尿酸 1ml · 连续两个月」；品项卡「玻尿酸（1ml · 1 支装）」＋图标「玻」；表头「玻尿酸 · 9 月」；日历副标题「· 玻尿酸 · 28 天」
+  - 单位保留「盒」（与口播「56 盒 / 28 盒」一致，音字不矛盾）
+- 交付：`01_成片` 替换为 v7（9 demo 场景重渲 → compose → concat → 封面首帧封装 → `qa_check.py` 13 项 PASS）；06 交付说明新增 V2.3 记录并更新 MD5/大小。
+
+### 工具
+- 新增 `scripts/rename_item.py`：品项/术语全局替换（dry-run/apply）、旧词残留校验（`--verify`）、自动计算需重渲场景（改 `data.js` → 全部 demo 场景；改 `scenes_sX.js` → 仅 sX）。
+- 新增 `scripts/sync_github.sh`：skill 更新后一键 commit+push 到 GitHub（`yangfu20171212-hue/ai-restructure-video`）。
+- 新增 `references/term-replacement.md`：改名 SOP（先确认口播是否提到 → 单位以口播为准 → 替换/重渲/合成/校验/同步 → 踩坑表）。
+
+### 文档
+- `SKILL.md`：新增铁律 10（品项替换标准化）、11（skill 变更必须实时同步 GitHub）；修复两处误写入的字面 `\n`；新增「品项/术语替换」章节与验收项「术语一致性」。
+- 全部参考文档示例值更新为玻尿酸 1ml；`assets/example-001/` 同步为玻尿酸版场景与交付说明。
+- 新增 `README.md`（仓库首页：定位/目录/快速开始/其他软件调用/GitHub 同步规则）、`.gitignore`。
+- 仓库初始化并推送到 GitHub，作为「固定标准」的唯一真源。
+
+## V2.2 — 2026-12-22（001 期动效升级）
+- 字幕**逐字点亮**：`cap_timing.py` 由 whisper 词级时间戳生成 76 条 `ct[]`（0 条退回线性）；`common.js` 的 `capTokens/capLit/capHTML` 逐字渲染——未说到的字 36% 暗显、说到即亮（0.09s）、彩色关键词亮起带 16px 柔光、尾字在 `b−0.12` 前全亮。
+- 场景**缓出溶解转场**：`compose.py` 的 `apply_trans()` 对 9 处类型变化边界（full↔demo、full→end）做 5 帧 `(1−u)²` 淡出叠层（`geq` 逐帧 alpha）；5 处 demo→demo 保持硬切；`seg/clean/` 存原始段防重复叠加；`--no-trans` / `--trans N` 可调。
+- 新增 `scripts/plan_scenes.py`：按字幕停顿/转折/时长自动起草分镜（001 上 18 场草稿 demo 74% / full 24%）。
+- 001：全量重渲 15 场景 → compose → concat → 封装 → `qa_check.py` 13 项 PASS；新增 09 动效对比图。
+
+## V2.1 — 2026-12-22（001 期视觉精修）
+- 「医疗美学工作台」视觉：顶栏 `AI 经营工作台 ｜ 模块 · 对象 ｜ ✦ AI 助手 ｜ SIMULATION`（`EP_MODULE/EP_AI` 来自 `data.js`）、舞台内发光、进程条薄荷 ✓ 完成态、店长/咨询师双角色群聊、SKU 语境、8 月日历副标题修正。
+- 新增 `scripts/build_data.py`（含 ct 长度校验、`--module/--ai` 写入）与 `scripts/check_env.py`、`scripts/suggest_edl.py`、`scripts/audio_kit.py`、`scripts/make_audio.py`、`scripts/qa_check.py`（13 项）。
+- 001：9 个 demo 场景重渲；`qa_check.py` 13 项 PASS；新增 08 视觉对比图。
+
+## V2.0 — 2026-12-22（首版固化）
+- 端到端流水线：转写 → 自动 EDL 建议 → 人声母带 → 调色裁剪 → 人脸跟踪 PIP → HTML/CSS 逐帧 Playwright 渲染 → ffmpeg 合成 → 原创合成音效（事件表）→ 浅色产品摄影封面并写入成片第 1 帧 → 视频号发布包 → 资料卡自动起草 → 13 项机器验收 → 01–07 交付。
+- 001 期《医美备货》成套交付 + `assets/example-001/` 基线；skill 目录化（scripts/assets/references）。

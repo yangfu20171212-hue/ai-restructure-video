@@ -1,0 +1,102 @@
+---
+name: ai-restructure-video
+description: 《AI重构医美》栏目的端到端成片流水线。当李刚提供口播原片（本地视频路径/附件，如 .mov/.mp4），或说「做一期AI重构医美」「把这条口播做成成片」「出成片」「剪成完整成片」「口播视频给你」「给我完整成片」时使用：从原片自动完成转写、去口误与停顿、调色、真人全屏+AI经营工作台演示+人脸跟踪圆形画中画、烧录字幕、原创音效铺底、自动建议剪辑点、分镜草稿、逐字点亮字幕、场景缓出转场、浅色产品摄影封面并写入成片第1帧、视频号标题/描述/热门标签发布包、按主题自动起草的「本期带走」资料卡、机器 QA 验收，与 01–07 全套交付。
+agent_created: true
+---
+
+# AI重构医美 · 口播原片 → 完整成片
+
+> 版本 **V2.3**（2026-12-22）｜代码仓库 `github.com/yangfu20171212-hue/ai-restructure-video`｜变更记录 `CHANGELOG.md`｜001 期基线品项：玻尿酸 1ml（原「水光针头 9pin」，2026-12-22 更名）。
+
+## 目标
+输入一条口播原片（李刚出镜），直接产出可发布的成套交付：成片（封面已写入第 1 帧）、封面 PNG、SRT、资料卡、视频号发布包、交付说明、模板副本。用户只提供视频时，自动完成其余一切；信息缺失时用最合理默认值推进并在交付说明里注明，不要停下来反复追问。**资料卡内容未给时，按本期主题自动起草一版（提示词＋测算表＋使用提醒），这是默认行为，不是例外。**
+
+## 铁律（全程不可违反）
+1. **不改人物**：五官、身材、服饰、声音特征不动；只做去重录/口误/长停顿 + 轻调色 + 响度归一。保留真人原声。
+2. **数据全部模拟**：演示数据为模拟测算，与口播数字逐项一致；画面持续标注「模拟演示 · 非真实系统」/「SIMULATION · 模拟数据」；片尾与发布文案附声明。
+3. **封面固定版式**：浅色产品摄影版式（见 `references/cover-and-publish-spec.md`），每期换空镜背景＋两行主标题＋期数；封面由 `embed_cover.py` 写成片第 1 帧，同时保留 PNG。
+4. **每期必交视频号发布包**：标题（1 主推＋2 备选，≤20 字，主推与封面主标题一致）、描述（120–220 字）、话题标签 6–8 个（固定 `#AI重构医美`）、置顶评论、发布设置。不得省略。
+5. **合规**：只谈经营与管理，不谈疗效、不做案例效果暗示；不暴露真实客户/机构数据。
+6. **视觉 V2.1 医疗美学工作台**：每个 demo 场景顶栏必须显示「AI 经营工作台 ｜ 模块名 · 当前对象 ｜ ✦ AI 助手段位 ｜ SIMULATION」；模块与对象由 `ui/data.js` 的 `EP_MODULE='库存管理|玻尿酸 1ml'`、`EP_AI='库存分析助手'` 控制（`build_data.py --module "模块|对象" --ai "助手名"` 写入），换期只换这两个值；业务语境用真实医美角色（店长/咨询师/皮肤管理师）与具体品项 SKU（玻尿酸 1ml 等），全部标明模拟。品项随期更换，示例基线＝玻尿酸 1ml；换品项统一走 `rename_item.py`（铁律 10）。
+7. **视觉 V2.2 动效规范**：① 字幕逐字点亮——每条字幕必须有 `ct[]` 字符级时间（`cap_timing.py` 由口播词级时间戳生成），已说出的字全亮、未说出的字 36% 暗显，彩色关键词点亮时带柔光；不得整句同时出现。② 场景转场——`compose.py` 默认在**类型变化**的边界（full↔demo、full→end）做 5 帧（0.167s）缓出溶解（上一场尾帧淡出叠在新场首帧上），demo→demo 保持硬切；不得用全片 xfade 压缩时长。
+8. **资料卡自动起草**：李刚没给「本期带走」资料内容时**不追问**，按主题自动起草：①可直接复制的 AI 提示词 ②关键测算字段表（5–8 行，示例与本期模拟数据同口径）③提醒条＋领取关键词＋下期预告 → 写 `kit.json` 交 `make_kit.py` 出 04 PNG；关键词与 05 置顶评论一致；交付说明注明「资料卡按主题自动起草，可按实际口径替换」。规范见 `references/kit-card-spec.md`。
+9. **交付后必须** `present_files` 成片及关键文件，并把本次工作写入工作区记忆。
+10. **品项/术语替换标准化**：李刚说「把片中的 X 改成 Y」时不手改散落文本——统一走 `scripts/rename_item.py`：dry-run 看命中 → `--apply` 写入并输出「需重渲场景」（改 `ui/data.js` 顶栏＝全部 demo 场景重渲；改 `scenes_sX.js`＝仅 sX）→ 重渲 → `compose.py` → concat/封装 → `qa_check.py` → `--verify` 旧词零残留 → 更新 06 交付说明（MD5/大小/版本记录）→ 同步 `assets/example-001/`。SOP 见 `references/term-replacement.md`。
+11. **skill 变更必须同步 GitHub（实时）**：任何对本地 skill 的修改经确认后，立即执行 `bash $SK/scripts/sync_github.sh "本次改动说明"` 推送到 `yangfu20171212-hue/ai-restructure-video`；推送前 `git -C $SK status --short` 核对只含本次改动，禁止把渲染产物、临时文件、密钥带进仓库。
+
+## 输入判定
+- 给了视频路径 → 直接开工。可选附加：主题词、期数 NNN、资料关键词（评论区回复什么）、资料内容。**资料内容未给 → 自动按主题起草（默认）；关键词未给 → 取口播里反复出现的那 2 个字。**
+- 只给主题没给视频 → 告诉用户需要先录一条口播原片（竖屏 9:16，建议 2–3 分钟，一次录完），不要凭空生成数字人。
+- 期数未给 → 从项目记忆/交付目录推断下一期（001 已完成）。主题未给 → 转写后提炼一句 ≤14 字主题。
+
+## 工作区约定
+- 工程目录：`~/Downloads/wb_work_<NNN>/`（首次复制：`cp -R $SK/assets/ui ./ui`、`cp $SK/assets/ring.png .`；`$SK=~/.workbuddy/skills/ai-restructure-video`）
+- 交付目录：`.../workbuddy/<会话目录>/AI重构医美_<NNN>_<主题>/`，固定 01–07 七个条目（命名见 `references/pipeline-details.md` 末尾）。
+- 全部脚本在 `$SK/scripts/`，参考文档在 `$SK/references/`，001 期实例在 `$SK/assets/example-001/`（场景 JS、字幕源、声音合成脚本、发布文案、交付说明，可直接当模板改）。
+
+## 十步流水线
+| 步 | 动作 | 工具/产出 | 门控 |
+|---|---|---|---|
+| 0 | 自检 `python3 $SK/scripts/check_env.py`；看片：`ffprobe` 记下时长/分辨率/帧率/音频 | — | env 全通过；竖屏 9:16 且人物居中；时长 ≤ 4 分钟 |
+| 1 | 转写：`python3 $SK/scripts/transcribe.py "$SRC" --workdir .` | audio.json/words.txt | 有词级时间戳 |
+| 2 | EDL：`suggest_edl.py --whisper audio_words.json --wav audio.wav` 出候选（重录/长停顿/首尾静音），人工复核后 `build_edl.py` → edl.json | candidates.json、edl.json | 重录段必须点中；TOTAL 比源短 4–8s，段数 10–15 |
+| 3 | 人声：按 EDL 切 48k 原声（12ms 淡入出）→ EQ/压缩 → 两遍 loudnorm | voice_master.wav | 142s 左右，-15.5 LUFS |
+| 4 | 母版：全片调色 → base_graded.mp4；按 EDL 帧号裁拼 → base_cut.mp4 | base_cut.mp4 | 帧数 = round(total×30) |
+| 5 | 人脸跟踪：`swift scripts/track.swift` → face_track.json；`pip_extract.py --track` | pip_track.json | 缺失样本 ≤ 5% |
+| 6 | 设计：`plan_scenes.py` 起草分镜 → 改定 scene_frames.json；写 captions（源时间→成片时间，无 ct）→ `cap_timing.py --captions --words audio_words.json --edl edl.json` 补逐字时间 ct[]；各场景 `ui/scenes_s*.js`；`build_data.py --captions captions.json --scenes --module "模块|对象" --ai "助手"` 生成 ui/data.js；cat 各 scenes 拼 scenes.js | scene_frames.json、captions.json(带ct)、ui/data.js、scenes.js | build_data 无 ERROR/重叠；`preview.py` 看关键帧（字幕逐字点亮、无溢出/遮挡） |
+| 7 | 渲染：`render_scene.py` 逐场景（全量或仅改动场景）→ 先移走 `seg/clean/_last_*.png` 尾帧缓存 → `compose.py`（自动做类型变化边界的缓出转场，`--no-trans` 可关）→ concat → video_track.mp4 | gfx/ seg/ | 帧数一致、帧时间戳均匀、转场边界抽帧无残留（且叠影中不得出现旧品项/旧文字） |
+| 8 | 声音：写 `events.json`（音效事件表＋bed 参数）→ `make_audio.py --events events.json --voice voice_master.wav --out final_audio.wav` 出 sfx/bed/混音/两遍 loudnorm | events.json、sfx.wav、bed.wav、final_audio.wav | 成片响度 −15.4±0.6 LUFS，TP ≤ −1.0；sfx 峰值 ≤ 0.3 |
+| 9 | 封面：ImageGen 出空镜 → `make_cover.py`；`make_srt.py` 出 SRT；按主题起草 `kit.json` → `make_kit.py` 出资料卡 | 02/03/04 | 封面文字位置误差 ≤ 6px；资料卡无溢出（`fs` 未触底 0.72） |
+| 10 | 封装与交付：mux → `embed_cover.py` 写首帧 → `qa_check.py --video 成片 --scenes scene_frames.json --cover 封面.png` 机器验收 → 05/06/07 → present_files | 01–07 | qa_check 全 PASS（+ 下列 QA 清单） |
+
+详细命令、代码片段、坑与解法：**开工前读 `references/pipeline-details.md`**。
+
+## 分镜设计法（每期最重要的创作环节）
+1. 先按口播逻辑切 12–16 个场景：可先跑 `python3 "$SK/scripts/plan_scenes.py" --captions captions.json --out-scenes scene_frames.draft.json --out-md storyboard.md` 拿自动草稿（按字幕停顿/转折/时长切场＋判 full/demo＋抽数字线索），再人工改定。`full`（真人全屏）与 `demo`（工作台演示＋PIP）交替：开头 3–5s、自我介绍、关键判断句、收束必须 `full`；真人全屏合计 24–30%。
+2. 每个 `demo` 场景讲清一个业务动作，让观众看到完整过程：导入 → 计算 → 图表 → 核对 → 结论；最重要的是「老板发现 AI 漏了什么」（如 001：AI 只看出库表→少进 28 盒；补库存流水才知道缺货 14 天）。
+3. 画面元素只用统一 UI 语言：`.stage` 工作台、`.stage-bar`、`.track` 进程、表格、柱状图、日历网格、决策树、循环图。动画用 `common.js` 的 `prog/eo/eio/back/rise/pop/cnt/vis`；数字用 `cnt()` 跳动；每个场景 2–3 个 Phase 用 `vis()` 切换。
+4. 文字与口播严格对齐：标题 H1 随口播阶段切换；专业术语、数字（盒数/天数/百分比/人数）必须与口播和演示数据同一口径，全片一致。
+5. 字幕：单行 ≤ 18 字，1.2–3.2s；关键词上色 `{y:暖黄}{t:蓝}{a:琥珀}{m:薄荷}{r:红}`；每条 b ≤ 下一场景起点；每条必须带 `ct[]`（cap_timing.py 自动生成，来自真实词级时间戳），渲染层按 ct 逐字点亮＋关键词柔光，未说到字暗显 36%。
+6. 色彩语义固定：正常=薄荷绿、风险/缺货=琥珀橙、结论=暖黄、品牌强调=蒂芙尼蓝、负面=红。
+7. 音效只卡业务动作（消息/点击/分析/数字/异常/确认/whoosh），关键反转或犹豫处留白；事件表写 `events.json`（`["msg",4.55]` / `["tick",8.68,{"f":880}]`），由 `make_audio.py` 合成。
+8. **医美语境**：群聊/记录/台账里的角色写「店长 / 咨询师 / 皮肤管理师 / 前台」，品项写具体 SKU（如玻尿酸 1ml、术后修护套盒），表格与图表标题带品项；不出现真实客户名、医院名、疗效承诺。工作台顶栏的「模块 · 对象」全片一致（如 `库存管理|玻尿酸 1ml`）。
+
+## 资料卡起草法（04，未给内容时自动出）
+1. 主题 → 三张表 → 算三个指标：从口播里挑出「要哪几张表、算什么」，提示词按「角色＋上传表清单＋3–4 步＋输出顺序＋可追溯」写，≤300 字。
+2. 表格 5–8 行：`字段 / 怎么算 / 本期示例`，示例数字只用本期口播与演示里的模拟数据（口径一致），核心 2 行首列加 `*` 变暖黄。
+3. 页脚：`评论区回复「关键词」领取可打印版 · 下期《AIxxx》见`；关键词=口播核心词 2 字，与 05 置顶评论一致；下期没把握就只留领取句。
+4. 落地：写 `kit.json` → `python3 "$SK/scripts/make_kit.py" --spec kit.json --out 04_附赠资料_<资料名>.png`；看返回 `fs`（≥0.76 正常）并肉眼验收。
+5. 交付说明与回复里注明：「资料卡为按主题自动起草，如与你实际口径不同，给关键词/字段我再替换重出一张」。
+
+## 品项/术语替换（改片中文字，如「水光针头」→「玻尿酸」）
+1. dry-run：`python3 "$SK/scripts/rename_item.py" --dir . --map "旧长串=>新长串" --map "旧词=>新词"`（长串在前）。
+2. 写入：同命令加 `--apply`；脚本会打印「需重渲场景」与后续步骤。
+3. 重渲：`printf 's1\ns3\n…' | xargs -P 5 -I{} python3 render_scene.py {}`（`gfx/<sid>/` 原位覆盖，不删目录）。
+4. 合成封装：`compose.py`（转场自动带上）→ concat → `embed_cover.py` → `qa_check.py`；抽帧看改字后无溢出/换行。
+5. 校验：`python3 "$SK/scripts/rename_item.py" --dir . --verify --old "旧词"` 必须 PASS。
+6. 收尾：更新 06 交付说明（版本记录、MD5、字节数、大小），把改后的场景文件同步到 `assets/example-001/`，`sync_github.sh` 推送。
+
+## 验收门控（全过才交付）
+- 先跑 `qa_check.py`：规格/帧数/解码/faststart/响度/首帧=封面 13 项全 PASS（退出码 0）。
+- `ffprobe`：1080×1920、30fps、H.264 High、AAC 48k 立体声、时长=scene 末帧/30+1/30。
+- 帧数：成片 = 正片帧数 + 1（封面帧）；`ffmpeg -v error -i 成片 -f null -` 无输出；`moov` 前置。
+- 首帧=封面（与 PNG 像素级接近）、第 2 帧=原成片第 1 帧。
+- 响度 −15.4±0.5 LUFS、TP ≤ −1.0 dBFS、尾部自然淡出。
+- 抽帧联系表（`qa_sheet.py`，至少 8 个点含每个场景边界）无黑帧、无字幕叠显、无元素溢出、PIP 不遮脸不遮字幕。
+- 成片音轨再转写一遍（whisper）：口播完整、无重复段、无口误残留，片尾语正常。
+- 04 资料卡：01 提示词 / 02 表格 / 提醒 / 页脚齐全，关键词与 05 置顶评论一致，`make_kit.py` 输出无 WARN、无字面 `*`、无截断。
+- 字幕：每条 ct 长度=字符数（build_data WARN）；任意抽 3 帧，字幕呈现「前半亮、后半暗」；彩色关键词点亮带柔光。
+- 转场：类型变化边界首 5 帧有淡出叠影、第 6 帧起干净；demo→demo 无叠影。
+- 07 目录齐全；05 视频号包六项齐全；06 与实际一致（文件名、时长、大小）。
+- 术语一致性：`rename_item.py --verify` 零残留（旧品项名全片不得再出现）。
+
+## 结束动作
+1. `present_files`：成片、封面、附赠资料、05、06（按此顺序）。
+2. 给用户的回复：结论先行；成片参数表；口播剪辑说明；分镜/视觉落地要点；视频号发布包要点；待确认项 ≤ 4 条。
+3. 写入 `.workbuddy/memory/YYYY-MM-DD.md`（当天日志：本期期数、主题、时长/帧数、EDL 摘要、交付路径）与 `MEMORY.md`（如产生新规则/新期数状态）。
+
+## 资源
+- `scripts/`：check_env.py、transcribe.py、suggest_edl.py、build_edl.py、track.swift、pip_extract.py、render_scene.py、preview.py、plan_scenes.py、cap_timing.py、build_data.py、compose.py（含转场）、audio_kit.py、make_audio.py、make_srt.py、qa_sheet.py、qa_check.py、make_cover.py、cover_template.html、make_kit.py、kit_template.html、embed_cover.py、rename_item.py（品项/术语替换＋残留校验＋重渲范围）、sync_github.sh（GitHub 同步）
+- `assets/ui/`：style.css、common.js、app.js、index.html（工作台 UI 基座）；`assets/ring.png`（PIP 外环）
+- `assets/example-001/`：001 期完整场景 JS（scenes_*.js）、data.js、captions_src.py、scene_frames.json、synth_audio.py、发布文案、交付说明、封面空镜
+- `references/visual-spec-v2.md`（视觉 V2.1 医疗美学工作台/声音/节奏规范）、`references/cover-and-publish-spec.md`（封面版式＋视频号发布包规则＋标签池）、`references/kit-card-spec.md`（资料卡三段结构＋自动起草规则＋JSON 结构）、`references/episode-001-baseline.md`（001 实战基线）、`references/pipeline-details.md`（逐步命令与踩坑）、`references/term-replacement.md`（品项/术语替换 SOP）、`README.md`、`CHANGELOG.md`

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'SHS';src:url('file:///Users/apple/Library/Fonts/SourceHanSansSC-Heavy.otf');font-weight:900;}
+@font-face{font-family:'SHS';src:url('file:///Users/apple/Library/Fonts/SourceHanSansSC-Bold.otf');font-weight:700;}
+@font-face{font-family:'DIN';src:url('file:///System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf');font-weight:700;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F4F2EF;}
+.wrap{position:relative;width:1080px;height:1920px;overflow:hidden;}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+/* 文字区柔光衬底：让深色字在实拍背景上稳定可读，不破坏照片质感 */
+.veil{position:absolute;left:0;right:0;top:250px;height:900px;
+  background:linear-gradient(180deg,rgba(248,247,244,0) 0%,rgba(248,247,244,.50) 14%,rgba(248,247,244,.56) 50%,rgba(248,247,244,.50) 80%,rgba(248,247,244,0) 100%);}
+.series{position:absolute;left:0;right:0;top:{{SERIES_TOP}}px;text-align:center;
+  font-family:'SHS';font-weight:900;font-size:72px;line-height:1.2;letter-spacing:6px;text-indent:6px;color:#035143;
+  white-space:nowrap;}
+.epwrap{position:absolute;left:0;right:0;top:{{EP_TOP}}px;height:70px;display:flex;align-items:center;justify-content:center;}
+.epnum{font-family:'DIN';font-weight:700;font-size:49px;line-height:70px;letter-spacing:6px;text-indent:6px;color:#0C1B18;white-space:pre;}
+.gold{position:absolute;top:50%;width:136px;height:5px;margin-top:-2.5px;border-radius:3px;}
+.gold.l{left:170px;background:linear-gradient(90deg,rgba(204,171,114,0),#CCAB72 92%);}
+.gold.r{right:170px;background:linear-gradient(270deg,rgba(204,171,114,0),#CCAB72 92%);}
+.title{position:absolute;left:0;right:0;top:{{TITLE_TOP}}px;text-align:center;
+  font-family:'SHS';font-weight:900;font-size:{{TITLE_SIZE}}px;line-height:168.7px;letter-spacing:2px;text-indent:2px;white-space:nowrap;}
+.title .l1{color:#061B1C;}
+.title .l2{color:#026757;}
+.title .l3{color:#061B1C;}
+</style></head>
+<body><div class="wrap">
+<img class="bg" src="{{BG}}">
+<div class="veil"></div>
+<div class="series" id="series">{{SERIES}}</div>
+<div class="epwrap"><div class="gold l"></div><div class="epnum">{{EP}} / {{TOTAL}}</div><div class="gold r"></div></div>
+<div class="title" id="title">
+  <div class="tline l1">{{LINE1}}</div>
+  <div class="tline l2">{{LINE2}}</div>
+  {{LINE3_BLOCK}}
+</div>
+</div>
+<script>
+(function(){
+  function tw(el){
+    var r = document.createRange(); r.selectNodeContents(el);
+    return r.getBoundingClientRect().width;
+  }
+  function fit(){
+    document.querySelectorAll('.tline').forEach(function(el){
+      if(!el || !el.textContent.trim()) return;
+      var fs = parseInt(getComputedStyle(el).fontSize, 10);
+      var min = 92;
+      while(tw(el) > 950 && fs > min){ fs -= 2; el.style.fontSize = fs + 'px'; }
+    });
+    document.querySelectorAll('.series').forEach(function(el){
+      var fs = 72;
+      while(tw(el) > 1000 && fs > 40){ fs -= 2; el.style.fontSize = fs + 'px'; el.style.letterSpacing = '4px'; }
+    });
+  }
+  document.fonts.ready.then(function(){ fit(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ window.__coverReady = true; }); }); });
+})();
+</script>
+</body></html>
