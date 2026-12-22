@@ -97,7 +97,7 @@
 - 约束：问题卡不得与字幕重复；不遮脸、不进字幕区（1508+）；不改口播/时长。
 
 ### 12.2 场景模板库（new_scene.py）
-- 6 类模板：`assets/scene-templates/{chat,bars,table,calendar,kpi,steps}.js`；每个是 `function scene___ID__(t)`，数据注入 `/*__DATA__*/{}`（`t0/dur` 自动，其余时间均为场景内相对秒）。
+- 7 类模板：`assets/scene-templates/{chat,bars,table,calendar,kpi,steps,cta}.js`；每个是 `function scene___ID__(t)`，数据注入 `/*__DATA__*/{}`（`t0/dur` 自动，其余时间均为场景内相对秒）。`cta`（V2.7）是片尾 `end` 场景：品牌收束＋「本期带走」资料卡＋「评论区回复『关键词』」呼吸按钮（默认 1.05s 呼吸）＋可选下期预告，关键词与 04 资料卡/05 置顶评论同源。
 - 生成：`python3 $SK/scripts/new_scene.py --type chat --id s5 --scenes scene_frames.json --data d.json --out ui/scenes_s5.js [--register]`。
 - 生成后照旧：`build_data.py` → `cat … > scenes.js` → `render_scene.py <id>` → `compose.py`。
 - 适用边界：常见版式起点；双表匹配/决策树/循环图等复杂场面按 001 手改。

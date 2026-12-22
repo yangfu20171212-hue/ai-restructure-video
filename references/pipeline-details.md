@@ -344,7 +344,7 @@ ffmpeg -v error -y -i "$V" -vn -ac 1 -ar 16000 /tmp/chk.wav && python3 -m mlx_wh
 | 两次合成同一 `full` 场景，解码帧哈希不一致（差 1~3 帧） | ffmpeg 8.1 的 `-ss` seek ＋ PNG 序列 overlay 在并发/高负载下偶发多/少走帧 | 已知环境现象：只影响全屏段口型 ≤100ms（33~100ms），三 QA 不受影响、肉眼不可辨；**交付判据是三 QA，不是两次成片逐帧哈希一致**。不要为此反复重跑 |
 | 交付 07 里缺 `QA_验收汇总.json`（V2.6 首版） | `run_all.py` 在写 `qa/qa_summary.json` 之前就复制到 07 | 已修（V2.6.1：先写盘再复制）；旧版可手动复制 `qa/qa_summary.json` 到 07 并改名 |
 
-## 场景模板库（V2.4，演示场景起点）
+## 场景模板库（V2.4 六类 + V2.7 片尾 cta）
 
 ```bash
 python3 "$SK/scripts/new_scene.py" --list
@@ -353,7 +353,7 @@ python3 "$SK/scripts/new_scene.py" --type chat --id s5 --data chat.json \
   --scenes scene_frames.json --out ui/scenes_s5.js [--register]
 ```
 
-- 6 类：chat / bars / table / calendar / kpi / steps；数据里时间一律**场景内相对秒**（t0/dur 自动注入）。
+- 7 类：chat / bars / table / calendar / kpi / steps（demo 场景）＋ cta（V2.7 片尾 end 场景：品牌收束＋资料卡＋呼吸 CTA 按钮＋可选下期预告，`--register` 自动登记 type=end）；数据里时间一律**场景内相对秒**（t0/dur 自动注入）。
 - `--register`：追加 scene_frames.json（需已有 fa/fb 或 `--fa --frames`）＋在 app.js 加 case。
 - 生成后：`build_data.py` 重建 data.js → `render_scene.py s5`（V2.6 起自动重建 `ui/scenes.js`）或直接 `run_all.py --render s5`（重渲→自动补下游转场→三 QA→归档）。
 - 字段表：`references/scene-templates.md`。

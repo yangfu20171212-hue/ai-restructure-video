@@ -16,6 +16,8 @@
   - `--register` 会把该场景追加进 scene_frames.json（若没有）并在 app.js 的 switch 里登记；
     scenes.js 的合并仍需自己执行（脚本会打印命令）。
   - 各类型的数据字段见 `references/scene-templates.md` 或运行 `--example` 看样例。
+  - `--type cta` 是片尾 CTA 卡（场景类型 end，非 demo）：默认 2~3 秒，CTA 按钮带呼吸提示；
+    `next` 可选（填了才显示下期预告）；`--register` 时自动登记为 type=end。
 """
 import argparse, json, os, re, sys
 from pathlib import Path
@@ -108,6 +110,16 @@ EXAMPLES = {
         "conclusion": "缺货，不等于需求下降",
         "conclAt": 2.0,
         "steps": ["识别风险", "按日核对", "算准备货"], "stepsAt": [0, 0.8, 1.6]
+    },
+    "cta": {
+        "ep": "001", "total": "100",
+        "overline": "用 AI 重做一家医美机构",
+        "title": "用 <span style='color:#6FE3D3'>AI</span> 解决<br><span style='color:#FFDF8C'>100 个</span>医美经营难题",
+        "giftLabel": "本期带走 · 可落地资料",
+        "giftTitle": "库存分析提示词 <span style='color:#65DCCB'>＋</span> 备货测算表",
+        "ctaPrefix": "评论区回复", "ctaKeyword": "备货", "ctaNote": "领取本期资料",
+        "next": {"label": "下期预告", "text": "002 · 用 AI 重构的下一个经营难题"},
+        "author": "李刚 <span style='color:#4E7076;margin:0 10px'>·</span> 漾肤轻医美创始人 <span style='color:#4E7076;margin:0 10px'>·</span> 一个正在用 AI 重做自己机构的创业者"
     }
 }
 
@@ -194,7 +206,7 @@ def main():
             print("WARN: 没有 %s，跳过登记" % sf_path); return
         sf = json.loads(sf_path.read_text(encoding="utf-8"))
         if not any(s.get("id") == a.id for s in sf):
-            sf.append({"id": a.id, "type": "demo", "fa": fa, "fb": fb})
+            sf.append({"id": a.id, "type": ("end" if a.type == "cta" else "demo"), "fa": fa, "fb": fb})
             sf.sort(key=lambda s: s["fa"])
             sf_path.write_text(json.dumps(sf, ensure_ascii=False, separators=(", ", ": ")), encoding="utf-8")
             print("已登记到 %s：%s [%d,%d)" % (sf_path, a.id, fa, fb))
@@ -214,9 +226,10 @@ def main():
 下一步：
   1) 若该场景是新加的：确认 scene_frames.json 与 ui/data.js 已含它（--register 已处理前者；重新生成 data.js：
      python3 $SK/scripts/build_data.py --captions captions.json --scenes scene_frames.json --out ui/data.js）
-  2) 重建合并文件：cd ui && cat scenes_full.js scenes_s1.js scenes_s3.js scenes_s4.js scenes_s6.js scenes_s7.js scenes_s9.js scenes_s10.js scenes_s11.js scenes_s12.js > scenes.js（把新 scenes_<id>.js 也加进 cat 列表）
+  2) 重建合并文件：不用手工 cat —— render_scene.py / run_all.py 会自动把 scenes_full.js + scenes_s*.js 合并成 scenes.js
   3) 预览单帧：cd <工程目录> && python3 $SK/scripts/render_scene.py <id> 0 1   → 看 gfx/<id>/00001.png
-  4) 全量渲染该场景：python3 $SK/scripts/render_scene.py <id>""")
+  4) 全量渲染该场景：python3 $SK/scripts/render_scene.py <id>
+  5) 一条命令收尾（合成+三QA+归档）：python3 $SK/scripts/run_all.py --render <id> --audio final_audio_raw.wav --out final.mp4 --deliver <交付目录>""")
 
 
 if __name__ == "__main__":

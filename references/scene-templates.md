@@ -1,4 +1,4 @@
-# 场景模板库（V2.4）
+# 场景模板库（V2.4，V2.7 增片尾 cta）
 
 `scripts/new_scene.py` + `assets/scene-templates/*.js`：把「每期手写 15 个场景 JS」变成「填一份 JSON → 生成可渲染场景起点」。
 
@@ -26,7 +26,7 @@ cat bars.json | python3 "$SK/scripts/new_scene.py" --type bars --id s5 --scenes 
 
 **时间约定**：数据 JSON 里所有时间（`at` / `startAt` / `resultAt` / `stepsAt` / `cellAt` …）都是**场景内相对秒**（`u = 成片秒 − t0`）；`t0`、`dur` 由脚本按 `fa/fb` 自动注入，不用自己换算。
 
-## 六类模板与关键字段
+## 七类模板与关键字段
 
 ### chat · 群聊催问 + AI 分析（左右双卡）
 | 字段 | 说明 |
@@ -54,9 +54,29 @@ cat bars.json | python3 "$SK/scripts/new_scene.py" --type bars --id s5 --scenes 
 ### steps · 步骤/清单 + 结论条
 字段：`title`；`items:[{no,title,sub,color,at?}]`；`conclusion` / `conclAt`。
 
+### cta · 片尾 CTA 卡（V2.7，场景类型 `end`）
+整幅不透明片尾卡：品牌收束 + 本期资料 + 「评论区回复『关键词』」呼吸按钮 + 可选下期预告。放成片最后 2~3 秒。
+| 字段 | 说明 |
+|---|---|
+| `ep` / `total` | 期数角标，如 `001` / `100` |
+| `brandLogo` / `brandName` / `brandSub` | 左上品牌块（默认 AI / AI重构医美 / 用 AI 重做一家医美机构） |
+| `overline` | 标题上方小字（默认同 brandSub） |
+| `title` | 主标题（可含 `<br>` 与 `<span style='color:…'>` 强调） |
+| `giftLabel` / `giftTitle` | 资料卡眉标（如「本期带走 · 可落地资料」）/ 资料名（如「库存分析提示词 ＋ 备货测算表」） |
+| `ctaPrefix` / `ctaKeyword` / `ctaNote` | 按钮前缀（默认「评论区回复」）/ 关键词（必须与 04 资料卡、05 置顶评论一致）/ 按钮右侧说明（默认「领取本期资料」） |
+| `next` | 可选：`{label, text}` 下期预告胶囊；**没定下期主题就不要填**（不填则不显示） |
+| `author` | 底部署名（可含 span 上色） |
+| `giftAt` / `ctaAt` / `nextAt` / `authorAt` | 可选时间点（场景内相对秒；默认 0.20 / 0.30 / 0.46 / 0.52） |
+| `ctaPulse` | 可选：按钮呼吸周期秒（默认 1.05；`0` 关闭呼吸） |
+
+- 视觉：标题区 `left:62 top:330 width:956`；资料卡容器 `left:90 top:960 width:900`（卡＋预告胶囊纵向流式排布，长文案自动往下推不重叠）；署名 `top:1436`。
+- 关键约束：2~3 秒内读完 → 资料名 ≤ 1 行（≤ 16 字）、关键词 2 字、`next.text` ≤ 18 字；`--register` 自动登记 `type: "end"`。
+- 示例（001 实际数据）：`assets/example-001/s14_cta_data.json`。
+
 ## 通用
 
 - 所有模板都支持 `overline`、`h1`、`steps`、`stepsAt`（`stepsAt` 缺省时也可给 `active: 数字`）。
 - 生成的是标准 `function scene_<id>(t)`，与手写场景完全等价；可在此基础上继续加动画/改布局。
 - 复杂版式（双表匹配、决策树、循环图等）模板库不覆盖，参考 `assets/example-001/scenes_s*.js` 手改。
+- `cta` 是唯一的 `end` 类型模板（其余 6 类均为 demo 场景，走 demoShell）；片尾场景请直接用 cta 模板生成，不要手抄。
 - 视觉约束不变：`.stage` 内 916×612；底部字幕 1508+ 与右下 PIP（700,1142 292px）不可遮挡；颜色走五色语义（薄荷/琥珀/暖黄/红/蒂芙尼蓝）。

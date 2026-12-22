@@ -2,7 +2,7 @@
 
 《AI重构医美》栏目的**口播原片 → 可发布成片**端到端流水线（WorkBuddy Skill / 纯本地 CLI）。
 
-> 版本 **V2.6.1**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
+> 版本 **V2.7**（2026-12-22）｜维护：李刚（yangfu20171212-hue）｜变更见 [CHANGELOG.md](CHANGELOG.md)
 
 输入一条李刚出镜的竖屏口播原片（.mov/.mp4），输出成套交付：成片（封面写入第 1 帧）、封面 PNG、SRT、附赠资料卡、视频号发布包、交付说明、模板副本。
 
@@ -17,6 +17,7 @@
 | 封面 | 浅色产品摄影版式（固定版式：系列名 + 期数金线 + 两行大标题），自动写入成片第 1 帧，另出 PNG |
 | 发布 | 视频号发布包：标题 3 选 1（≤20 字）、描述 120–220 字、6–8 个标签（固定 `#AI重构医美`）、置顶评论、发布设置 |
 | 资料卡 | 李刚没给资料内容时**按主题自动起草**（提示词 + 测算字段表 + 提醒 + 领取关键词），出 04 PNG |
+| 片尾 CTA | `new_scene.py --type cta` 生成 2~3 秒片尾卡：品牌收束＋本期资料卡＋「评论区回复『关键词』」呼吸按钮（可选下期预告），关键词与 04 资料卡 / 05 置顶评论同源 |
 | 验收 | `qa_check.py` 13 项机器验收（规格/帧数/解码/faststart/响度/首帧=封面等）+ `qa_visual.py` 观感验收（越界/裁切/重叠/最小字号/黑帧/静帧/390px 手机联系表）+ `check_data_consistency.py` 口播↔字幕↔画面三向数字一致性 + 术语一致性校验 |
 | 一键收尾 | `run_all.py`（V2.6）：一条命令自动完成「拉最新 skill → 重建 scenes.js → 重渲 → 合成（自动清尾帧缓存/补下游转场）→ concat+mux+封面首帧 → 三 QA → 推送 GitHub → 归档 01/06/07」；任一 QA FAIL 即停不交付 |
 
@@ -32,14 +33,14 @@ ai-restructure-video/
 │   ├── compose.py  audio_kit.py  make_audio.py  make_srt.py  qa_sheet.py  qa_check.py
 │   ├── make_cover.py  cover_template.html  make_kit.py  kit_template.html  embed_cover.py
 │   ├── rename_item.py           # 品项/术语替换 + 残留校验 + 重渲范围
-│   ├── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps）
+│   ├── new_scene.py             # V2.4 场景模板生成器（chat/bars/table/calendar/kpi/steps/cta）
 │   ├── qa_visual.py             # V2.5 观感 QA：排版/字号/重叠/黑帧/静帧/手机联系表
 │   ├── check_data_consistency.py# V2.5 口播↔字幕↔画面三向数字一致性
 │   ├── run_all.py               # V2.6 一键收尾：同步→重渲→合成→三 QA→推送→归档（只需记这一条）
 │   ├── sync_pull.sh             # 开工前拉最新 skill
 │   └── sync_github.sh           # 变更后推送到本仓库
 ├── assets/
-│   ├── scene-templates/         # V2.4 场景模板库（6 类）＋字段说明 references/scene-templates.md
+│   ├── scene-templates/         # V2.4 场景模板库（7 类，含片尾 cta）＋字段说明 references/scene-templates.md
 │   ├── ui/                      # 工作台 UI 基座（style.css / common.js / app.js / index.html）
 │   ├── ring.png                 # PIP 外环
 │   └── example-001/             # 001 期完整基线（玻尿酸版）：15 场景 JS、data.js、captions、events、kit、05/06

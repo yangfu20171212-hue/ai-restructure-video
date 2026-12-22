@@ -2,6 +2,18 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.7 — 2026-12-22（片尾 CTA 模板 cta：领取动作进画面，2 秒读完）
+
+### 新增
+- `assets/scene-templates/cta.js`：片尾 CTA 卡模板（`type=end` 整幅）——品牌头/期数角标、「用 AI 解决 100 个医美经营难题」主标题、本期资料卡、**「评论区回复『关键词』」呼吸按钮**（默认 1.05s 呼吸，`ctaPulse:0` 可关）、可选下期预告胶囊、署名；时间点全部场景内相对秒（默认 标题 0.06 / 资料卡 0.20 / CTA 0.30 / 预告 0.46 / 署名 0.52），资料卡与预告胶囊流式排布不重叠。
+- `scripts/new_scene.py`：`--type cta` 支持（`--list` / `--print-example` / `--data` / `--register`）；`--register` 对 cta 自动写 `type:"end"`；下一步提示改为「render_scene 自动合并 scenes.js」，不再提示手工 cat。
+- 文档：SKILL.md 铁律 14 / 十步流水线 Step 6 / 文件清单、README、references/scene-templates.md（新增 cta 字段表）、pipeline-details（模板库段）、visual-spec §12.2 同步。
+
+### 001 应用（第八轮，最终成片 final_v10）
+- `ui/scenes_s14.js` 由 `new_scene.py --type cta --id s14 --data s14_cta_data.json` 生成，`scenes_full.js` 中旧手写 `scene_s14` 移除；仅重渲 s14（68 帧）→ compose s14（自动带 s13→s14 5 帧转场）→ concat/mux/封面 → 三 QA。
+- 对比旧 s14：CTA 按钮提前至场景 0.30s 出现并带呼吸高亮（可见时长由 ~1.9s → ~1.97s 且视觉更显性）；按钮字号 29→31px、说明 24→27px、署名 24→25px；CTA 卡整体上移贴合标题。
+- 数据字段存工程 `s14_cta_data.json` 并入 `assets/example-001/`；001 未填 `next`（下期主题未定）。
+
 ## V2.6.1 — 2026-12-22（run_all 归档时序修复）
 
 - 修复 `scripts/run_all.py`：`qa/qa_summary.json` 改为**先写盘，再复制**到交付 `07_*/QA_验收汇总.json`（V2.6 在写盘前复制，首次运行会缺这个文件）；`--deliver` 归档时 07 的 `QA_验收汇总.json` 现可稳定生成。
