@@ -23,12 +23,19 @@ import numpy as np
 def load_words(path):
     d = json.load(open(path, encoding="utf-8"))
     ws = []
-    segs = d.get("segments") if isinstance(d, dict) else d
-    for s in segs:
-        for w in s.get("words", []):
-            t = (w.get("word") or "").strip()
+    if isinstance(d, list) and d and "w" in d[0]:
+        # 扁平表 [{w,s,e}]（audio_words.json）
+        for w in d:
+            t = (w.get("w") or "").strip()
             if t:
-                ws.append({"w": t, "s": float(w["start"]), "e": float(w["end"])})
+                ws.append({"w": t, "s": float(w["s"]), "e": float(w["e"])})
+    else:
+        segs = d.get("segments") if isinstance(d, dict) else d
+        for s in segs:
+            for w in s.get("words", []):
+                t = (w.get("word") or "").strip()
+                if t:
+                    ws.append({"w": t, "s": float(w["start"]), "e": float(w["end"])})
     ws.sort(key=lambda x: x["s"])
     return ws
 

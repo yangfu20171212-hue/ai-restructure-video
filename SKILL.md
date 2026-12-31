@@ -63,6 +63,7 @@ agent_created: true
 - 工程目录：`~/Downloads/wb_work_<NNN>/`（首次复制：`cp -R $SK/assets/ui ./ui`、`cp $SK/assets/ring.png .`；`$SK=~/.workbuddy/skills/ai-restructure-video`）
 - 交付目录：`.../workbuddy/<会话目录>/AI重构医美_<NNN>_<主题>/`，固定 01–07 七个条目（命名见 `references/pipeline-details.md` 末尾）。
 - 全部脚本在 `$SK/scripts/`，参考文档在 `$SK/references/`，001 期实例在 `$SK/assets/example-001/`（场景 JS、字幕源、声音合成脚本、发布文案、交付说明，可直接当模板改）。
+- 本机执行环境：所有脚本用 `~/.hermes/video-venv/bin/python` 跑（系统 python3 缺库），ffmpeg 用 `~/.local/bin/ffmpeg`；无真原片时怎么做测试样片、字体/模型/依赖怎么装，见 `references/hermes-host-env.md`。
 
 ## 十步流水线
 | 步 | 动作 | 工具/产出 | 门控 |

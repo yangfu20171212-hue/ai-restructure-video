@@ -125,6 +125,9 @@ def load_speech(workdir, words_path):
         if isinstance(d, dict) and "text" in d:
             return d["text"]
         if isinstance(d, list):
+            if d and "w" in d[0]:
+                # 扁平表 [{w,s,e}]（audio_words.json）：按词拼接口播全文
+                return "".join(x.get("w", "") for x in d)
             return "".join(x.get("text", "") for x in d)
     w = Path(workdir) / "words.txt"
     if w.exists():
