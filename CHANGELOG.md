@@ -2,6 +2,19 @@
 
 本项目遵循「每个成片验证过的改动才进基线」原则。版本号与 `SKILL.md` 头部一致。
 
+## V2.8.1 — 2026-12-31（本机 Hermes 环境适配 + 扁平词表兼容）
+
+### 修复
+- `transcribe.py`：`python -m mlx_whisper` 报「is a package and cannot be directly executed」→ 改为优先 `import mlx_whisper` 走 Python API，缺包再退回命令行。
+- `suggest_edl.py` / `cap_timing.py`：`load_words()` 增加扁平词表 `[{w,s,e}]`（`audio_words.json`）分支，不再报「没有读到词级时间戳」/ 逐字时间全部退回线性。
+- `check_data_consistency.py`：`load_speech()` 支持扁平词表（原来口播数字统计为 0，误报「字幕里的数字都来自口播 多 N」）。
+
+### 文档
+- 新增 `references/hermes-host-env.md`：本机执行环境（`~/.hermes/video-venv` 专用环境、字体/模型/依赖安装、无真原片时怎么做测试样片、模板场景静止导致静帧的解法、推 GitHub 前置条件）。
+
+### 验证
+- 用 001 期文案合成的 41s 测试样片跑完整条流水线：转写 136 词 → EDL 2 段 40.76s → 母带 −15.5 LUFS → 底片 1223 帧 → 人脸跟踪 82 样本 0 缺失 → 6 场景（full/demo×3/end）→ 合成 1290 帧 → 封面/资料卡/字幕 → 三 QA 13+9+3 全 PASS（`qa/qa_summary.json`）。
+
 ## V2.8 — 2026-12-22（术语 / 仪器 / 产品配图：一术语一张，机制看得见）
 
 ### 新增

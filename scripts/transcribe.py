@@ -32,10 +32,17 @@ def main():
     wd = Path(a.workdir).resolve(); wd.mkdir(parents=True, exist_ok=True)
     wav = wd / "audio.wav"
     run(["ffmpeg", "-v", "error", "-y", "-i", a.src, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav)])
-    run([sys.executable, "-m", "mlx_whisper", str(wav), "--model", a.model, "--language", a.lang,
-         "--output-dir", str(wd), "--output-format", "json", "--word-timestamps", "True"])
+    js_path = wd / "audio.json"
+    try:
+        # 走 Python API（部分环境 `python -m mlx_whisper` 不可用：报 is a package and cannot be directly executed）
+        import mlx_whisper
+        r = mlx_whisper.transcribe(str(wav), path_or_hf_repo=a.model, language=a.lang, word_timestamps=True)
+        json.dump(r, open(js_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except ImportError:
+        run([sys.executable, "-m", "mlx_whisper", str(wav), "--model", a.model, "--language", a.lang,
+             "--output-dir", str(wd), "--output-format", "json", "--word-timestamps", "True"])
     # mlx_whisper 输出文件名跟随输入：audio.json
-    js = json.load(open(wd / "audio.json", encoding="utf-8"))
+    js = json.load(open(js_path, encoding="utf-8"))
     words, lines = [], []
     for seg in js.get("segments", []):
         for w in seg.get("words", []) or []:

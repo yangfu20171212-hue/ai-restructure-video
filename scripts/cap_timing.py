@@ -47,6 +47,12 @@ def plain(html):
 
 def load_words(path):
     w = json.load(open(path, encoding="utf-8"))
+    if isinstance(w, list) and w and "w" in w[0]:
+        # 扁平表 [{w,s,e}]（audio_words.json）
+        out = [{"s": float(x["s"]), "e": float(x["e"]), "w": (x.get("w") or "").strip()}
+               for x in w if (x.get("w") or "").strip()]
+        out.sort(key=lambda x: x["s"])
+        return out
     segs = w["segments"] if isinstance(w, dict) else w
     out = []
     for s in segs:
