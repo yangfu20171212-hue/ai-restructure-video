@@ -48,6 +48,20 @@ cd ~/Library/Fonts && for w in Regular Medium Bold Heavy; do curl -sL -o SourceH
      -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart src_test.mov
    ```
 
-## 推 GitHub 的前置
+## 推 GitHub、归档的注意
 
-`sync_github.sh` 用 https 远端推送；本机没有 `gh` 登录、没有设置 `git config --global user.email` 时 commit/push 会失败。跑完要推送前先确认凭据，没有就如实告诉用户「改在本地了但推不上去」，不要假装推过。
+- 本机 git 全局配了 `http.proxy`（HTTPS 走代理）；HTTPS 推送/登录常常超时或 `request_failed`，**改用 SSH 远端**（`git remote set-url origin git@github.com:<owner>/<repo>.git`）反而直接能通。
+- 公钥在 `~/.ssh/id_ed25519.pub`，让用户贴到 https://github.com/settings/ssh/new 。贴完**先跑 `ssh -T git@github.com` 看 `Hi <username>!` 是哪个账号**：这一行只证明密钥挂在某个账号上，不等于仓库主人。本机曾把公钥贴到了另一个账号，push 报 `ERROR: Permission to <owner>/<repo>.git denied to <user>`（不是密钥或网络问题）；同一把公钥可以同时加到多个账号，换 owner 账号再贴一次，或把该账号加为协作者即可，**不要重新生成密钥**。
+- 提交前先确认 `git config --global user.name / user.email` 已设（没设时 commit 直接失败）；凭据助手设 `osxkeychain`，以后用令牌也能持久保存。
+- 推之前 `git push --dry-run origin HEAD` 试一个仓库，通了再推另一个。
+
+- 没凭据时如实说「改在本地了但推不上去」，不要假装推过。
+- `run_all.py --deliver <交付目录>` 的归档段要求目录里**已经有 `07_*` 子目录**，否则只更新 `01` 成片并跳过 07 打包与手机联系表归档；正式期数开工时就按 01–07 建好目录。
+
+## 本机实际拓扑（2026-12-31 起）
+
+- GitHub 账号：`z13035272819-cyber`（用户本人）；原仓库属 `yangfu20171212-hue`（李刚），**本机无写权限，不要往上游直推**。
+- 两个技能仓库都已 fork 到 `z13035272819-cyber/<repo>`：`origin`＝自己的 fork（SSH，可推），`upstream`＝李刚的原仓库（只读）。
+- 改了技能：commit → `git push origin HEAD`（推 fork）→ PR 从 fork 的 main 合到上游 main（`gh pr create --repo yangfu20171212-hue/<repo> --head z13035272819-cyber:main --base main`，或给上游发合并请求链接）。`scripts/sync_pull.sh` 默认拉 `origin`（fork），要从上游同步先 `git fetch upstream && git merge upstream/main`。
+- 令牌：OAuth 设备码登录（`~/.hermes/cache/scratch/gh_device_login.py`，GitHub CLI 公共客户端）→ 令牌存 `~/.hermes/github_token`（0600）且已 `gh auth login --with-token` 写入钥匙串；`gh` 已登录 `z13035272819-cyber`。SSH 公钥在 `~/.ssh/id_ed25519.pub`（已挂该账号，`ssh -T git@github.com` 会显示 `Hi z13035272819-cyber!`）。
+- 全局 git 身份：`zengjia` / `z13035272819-cyber@users.noreply.github.com`，凭据助手 `osxkeychain`。
